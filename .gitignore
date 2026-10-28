@@ -1,0 +1,35 @@
+
+# Secrets and private configuration
+config/database.php
+config/gemini.php
+config/push.php
+config/vapid_private.pem
+
+# Local development files
+.env
+.env.*
+!.env.example
+
+# Dependencies and temporary files
+vendor/
+node_modules/
+.DS_Store
+Thumbs.db
+
+
+# Logs and local secrets
+logs/
+*.log
+*.pem
+*.key
+
+# Local database exports
+*.sql
+
+# Local testing files
+test_openssl.php
+test_teacher_push.php
+test_vapid_pem.php
+vapid-openssl.cnf
+
+config/session.php

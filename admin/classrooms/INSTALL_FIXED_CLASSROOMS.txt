@@ -1,0 +1,30 @@
+FIXED CLASSROOM PER DIVISION - INSTALLATION
+
+1. Copy classroom_assignments.php to:
+   C:\xampp\htdocs\university_timetable\admin\classrooms\classroom_assignments.php
+
+2. Add this route inside dashboard.php switch($page), near the existing classroom routes:
+
+   case 'classroom_assignments':
+       include 'admin/classrooms/classroom_assignments.php';
+       break;
+
+3. In admin/classrooms/index.php, add this button near the existing + Add Classroom button:
+
+   <a href="/university_timetable/dashboard.php?page=classroom_assignments"
+      class="btn btn-outline-primary">
+       <i class="bi bi-pin-angle me-1"></i> Fixed Room Assignments
+   </a>
+
+4. Replace your existing process_generate_ga_optimized.php with:
+   process_generate_ga_optimized_fixed_rooms.php
+
+5. OPTIONAL: run room_assignment_schema.sql in phpMyAdmin. The PHP page and generator also create the table automatically if it does not exist.
+
+HOW IT WORKS
+- Each active division can have one fixed classroom.
+- Example: FYCS -> Room 204, FYIT -> Room 203, SYCS -> Room 211.
+- Every Theory lecture generated for that division uses its fixed classroom.
+- Practical sessions still use Laboratories.
+- If two divisions are assigned the same fixed room, the GA still checks the timetable for room conflicts and will not place them in the same time slot.
+- Selecting "No fixed room" returns that division to normal AI classroom selection.
