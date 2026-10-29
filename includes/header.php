@@ -35,9 +35,9 @@
          ===================================================== -->
 
     <link
-        rel="stylesheet"
-        href="/university_timetable/assets/css/dashboard.css?v=3"
-    >
+    rel="stylesheet"
+    href="/assets/css/dashboard.css?v=4"
+>
 
 </head>
 
