@@ -1,7 +1,10 @@
+
 <?php
 declare(strict_types=1);
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/config/database.php';
 
@@ -9,24 +12,20 @@ function redirectWithError(string $message): never
 {
     $_SESSION['login_error'] = $message;
 
-    header(
-        'Location: /university_timetable/login.php',
-        true,
-        303
-    );
+    header('Location: /login.php', true, 303);
     exit;
 }
 
 function redirectByRole(string $role): never
 {
     $routes = [
-        'admin' => '/university_timetable/dashboard.php',
-        'teacher' => '/university_timetable/teacher_dashboard.php',
-        'student' => '/university_timetable/student_dashboard.php',
-        'principal' => '/university_timetable/principal_dashboard.php'
+        'admin'     => '/dashboard.php',
+        'teacher'   => '/teacher_dashboard.php',
+        'student'   => '/student/dashboard.php',
+        'principal' => '/principal_dashboard.php'
     ];
 
-    $target = $routes[$role] ?? '/university_timetable/login.php';
+    $target = $routes[$role] ?? '/login.php';
 
     header('Location: ' . $target, true, 303);
     exit;
@@ -61,10 +60,6 @@ if (!in_array($selectedRole, $allowedRoles, true)) {
     redirectWithError('Invalid login type.');
 }
 
-/*
- * Do not use mysqli_stmt_get_result() here. bind_result() works
- * even when the PHP MySQL Native Driver result API is unavailable.
- */
 $sql = "
     SELECT
         user_id,
@@ -85,6 +80,7 @@ $sql = "
 $stmt = mysqli_prepare($conn, $sql);
 
 if (!$stmt) {
+    error_log('Login prepare error: ' . mysqli_error($conn));
     redirectWithError('Unable to prepare the login request.');
 }
 
@@ -96,11 +92,8 @@ mysqli_stmt_bind_param(
 );
 
 if (!mysqli_stmt_execute($stmt)) {
-    $error = mysqli_stmt_error($stmt);
+    error_log('Login execute error: ' . mysqli_stmt_error($stmt));
     mysqli_stmt_close($stmt);
-
-    // Do not expose raw SQL/database details to the user.
-    error_log('Login execute error: ' . $error);
     redirectWithError('Unable to process login. Please try again.');
 }
 
@@ -118,14 +111,12 @@ mysqli_stmt_bind_result(
 );
 
 $found = mysqli_stmt_fetch($stmt);
-
 mysqli_stmt_close($stmt);
 
 if (!$found) {
     redirectWithError('No account was found for this email address or username.');
 }
 
-/* Normalize DB values. */
 $dbRole = strtolower(trim((string)$dbRole));
 $dbStatus = strtolower(trim((string)$dbStatus));
 
@@ -138,18 +129,14 @@ if (!in_array($dbRole, $allowedRoles, true)) {
 }
 
 if ($dbRole !== $selectedRole) {
-    redirectWithError(
-        'The selected login type does not match this account.'
-    );
+    redirectWithError('The selected login type does not match this account.');
 }
 
 if (!password_verify($password, (string)$passwordHash)) {
     redirectWithError('Incorrect email or password.');
 }
 
-/*
- * Successful authentication.
- */
+/* Successful authentication. */
 session_regenerate_id(true);
 
 $_SESSION['logged_in'] = true;
@@ -165,11 +152,6 @@ $_SESSION['student_id'] = $dbStudentId !== null
     ? (int)$dbStudentId
     : null;
 
-/* Remove stale login error. */
 unset($_SESSION['login_error']);
 
-/*
- * Send user to the dashboard for the authenticated role.
- */
 redirectByRole($dbRole);
-?>
