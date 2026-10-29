@@ -1223,7 +1223,16 @@ $today = date('Y-m-d');
 
 }
 
-.proxy-hero h1{font-size:28px;font-weight:800;margin:0 0 7px}
+.proxy-hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 7px;
+    color: #ffffff !important;
+}
+
+.proxy-hero h1 i {
+    color: #ffffff !important;
+}
 
 .proxy-hero p{margin:0;color:rgba(255,255,255,.75)}
 

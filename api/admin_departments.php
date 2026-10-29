@@ -103,7 +103,7 @@ $stmt = $conn->prepare("
     FROM mobile_sessions ms
     INNER JOIN users u
         ON u.user_id = ms.user_id
-    WHERE ms.token = ?
+    WHERE ms.token_hash = ?
     LIMIT 1
 ");
 
@@ -116,7 +116,8 @@ if (!$stmt) {
     );
 }
 
-$stmt->bind_param('s', $token);
+$tokenHash = hash('sha256', $token);
+$stmt->bind_param('s', $tokenHash);
 $stmt->execute();
 
 $result = $stmt->get_result();
