@@ -1,6 +1,5 @@
 
 # Secrets and private configuration
-config/database.php
 config/gemini.php
 config/push.php
 config/vapid_private.pem
