@@ -1102,8 +1102,7 @@ $sql = "
 
 
 
-        of.name AS original_faculty_name,
-
+        orig_fac.name AS original_faculty_name,
         pf.name AS proxy_faculty_name,
 
 
@@ -1146,15 +1145,11 @@ $sql = "
 
 
 
-    LEFT JOIN faculty of
+    LEFT JOIN faculty orig_fac
+    ON orig_fac.faculty_id = p.original_faculty_id
 
-        ON of.faculty_id = p.original_faculty_id
-
-
-
-    LEFT JOIN faculty pf
-
-        ON pf.faculty_id = p.proxy_faculty_id
+LEFT JOIN faculty pf
+    ON pf.faculty_id = p.proxy_faculty_id
 
 
 
