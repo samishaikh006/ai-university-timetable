@@ -1,9 +1,8 @@
-
 <?php
 
 $host = getenv('DB_HOST') ?: 'localhost';
 $user = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASSWORD') ?: 'ltAkX64aB9wq5cj0';
+$password = getenv('DB_PASSWORD') ?: '';
 $database = getenv('DB_NAME') ?: 'university_timetable';
 $port = (int) (getenv('DB_PORT') ?: 3306);
 
@@ -51,4 +50,4 @@ if (!mysqli_real_connect(
 
 mysqli_set_charset($conn, 'utf8mb4');
 
-?>
+
