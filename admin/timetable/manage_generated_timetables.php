@@ -21,24 +21,41 @@ function h($value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+
 function redirectSelf(string $message = '', string $type = 'success'): void
 {
     $embedded = defined('MANAGE_GENERATED_TIMETABLES_EMBEDDED')
         && MANAGE_GENERATED_TIMETABLES_EMBEDDED;
 
-    $url = $embedded
-        ? '/dashboard.php?page=manage_generated_timetables'
-        : strtok($_SERVER['REQUEST_URI'], '?');
+    if ($embedded) {
+        $url = '/dashboard.php?page=manage_generated_timetables';
+    } else {
+        $url = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
+
+        if (!$url) {
+            $url = '/admin/timetable/manage_generated_timetables.php';
+        }
+    }
 
     if ($message !== '') {
         $separator = (strpos($url, '?') !== false) ? '&' : '?';
+
         $url .= $separator . 'message=' . rawurlencode($message)
               . '&type=' . rawurlencode($type);
     }
 
-    header('Location: ' . $url);
+    if (headers_sent()) {
+        // The dashboard has already sent HTML; redirect in the browser.
+        echo '<script>window.location.replace('
+            . json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+            . ');</script>';
+        exit;
+    }
+
+    header('Location: ' . $url, true, 303);
     exit;
 }
+
 
 // ------------------------------------------------------------
 // DELETE ACTIONS
