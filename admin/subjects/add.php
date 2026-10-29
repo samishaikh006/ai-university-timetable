@@ -75,7 +75,7 @@ if ($labResult) {
         <div class="card-body">
 
             <form
-                action="/university_timetable/admin/subjects/save.php"
+                action="/admin/subjects/save.php"
                 method="POST"
             >
 
@@ -452,7 +452,7 @@ if ($labResult) {
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=subjects"
+                    href="/dashboard.php?page=subjects"
                     class="btn btn-secondary"
                 >
 

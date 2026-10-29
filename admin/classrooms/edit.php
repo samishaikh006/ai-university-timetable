@@ -129,7 +129,7 @@ $row = mysqli_fetch_assoc($result);
                     Update Classroom
                 </button>
 
-                <a href="/university_timetable/dashboard.php?page=classrooms"
+                <a href="/dashboard.php?page=classrooms"
                    class="btn btn-secondary">
                     Cancel
                 </a>

@@ -16,7 +16,7 @@ function h(string $value): string
 function redirectSelf(string $message, string $type = 'success'): never
 {
     header(
-        'Location: /university_timetable/admin_requests.php?' .
+        'Location: /admin_requests.php?' .
         http_build_query([
             'message' => $message,
             'type' => $type
@@ -726,7 +726,7 @@ body{
                     <div class="instruction-action">
                         <a
                             class="btn btn-sm btn-outline-primary"
-                            href="/university_timetable/admin_requests.php?status=approved"
+                            href="/admin_requests.php?status=approved"
                         >
                             <i class="bi bi-eye me-1"></i>
                             View Approved Request

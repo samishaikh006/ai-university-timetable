@@ -16,7 +16,7 @@ ORDER BY faculty.name
 
         <h2>📅 Faculty Availability</h2>
 
-        <a href="/university_timetable/dashboard.php?page=add_faculty_availability"
+        <a href="/dashboard.php?page=add_faculty_availability"
            class="btn btn-primary">
             <i class="bi bi-plus-circle"></i> Add Availability
         </a>
@@ -62,12 +62,12 @@ ORDER BY faculty.name
 
                     <td>
 
-                        <a href="/university_timetable/dashboard.php?page=edit_faculty_availability&id=<?php echo $row['availability_id']; ?>"
+                        <a href="/dashboard.php?page=edit_faculty_availability&id=<?php echo $row['availability_id']; ?>"
                            class="btn btn-warning btn-sm">
                             Edit
                         </a>
 
-                        <a href="/university_timetable/admin/faculty_availability/delete.php?id=<?php echo $row['availability_id']; ?>"
+                        <a href="/admin/faculty_availability/delete.php?id=<?php echo $row['availability_id']; ?>"
                            class="btn btn-danger btn-sm"
                            onclick="return confirm('Delete this availability?')">
                             Delete

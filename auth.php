@@ -94,7 +94,7 @@ function requireLogin(): void
     }
 
     $_SESSION['login_error'] = 'Please log in to continue.';
-    header('Location: /university_timetable/login.php');
+    header('Location: /login.php');
     exit;
 }
 
@@ -125,10 +125,10 @@ function requireRole(array $allowedRoles): void
          * back to the Admin dashboard.
          */
         $roleDashboard = match ($currentRole) {
-            'teacher' => '/university_timetable/teacher_dashboard.php',
-            'student' => '/university_timetable/student_dashboard.php',
-            'principal' => '/university_timetable/principal_dashboard.php',
-            default => '/university_timetable/dashboard.php'
+            'teacher' => '/teacher_dashboard.php',
+            'student' => '/student_dashboard.php',
+            'principal' => '/principal_dashboard.php',
+            default => '/dashboard.php'
         };
 
         echo '<!doctype html>
@@ -222,7 +222,7 @@ function logoutUser(): never
 
     session_destroy();
 
-    header('Location: /university_timetable/login.php');
+    header('Location: /login.php');
     exit;
 }
 ?>

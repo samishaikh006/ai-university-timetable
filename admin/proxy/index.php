@@ -85,7 +85,7 @@ function proxy_redirect(string $message, string $type = 'success'): void
 
 {
 
-    $url = '/university_timetable/dashboard.php?page=proxy'
+    $url = '/dashboard.php?page=proxy'
 
         . '&msg=' . rawurlencode($message)
 
@@ -1765,7 +1765,7 @@ $today = date('Y-m-d');
 
                 method="post"
 
-                action="/university_timetable/dashboard.php?page=proxy"
+                action="/dashboard.php?page=proxy"
 
                 id="proxyForm">
 
@@ -2281,7 +2281,7 @@ $today = date('Y-m-d');
 
                                         method="post"
 
-                                        action="/university_timetable/dashboard.php?page=proxy"
+                                        action="/dashboard.php?page=proxy"
 
                                         class="d-inline">
 
@@ -2325,7 +2325,7 @@ $today = date('Y-m-d');
 
                                     method="post"
 
-                                    action="/university_timetable/dashboard.php?page=proxy"
+                                    action="/dashboard.php?page=proxy"
 
                                     class="d-inline">
 
@@ -2434,7 +2434,7 @@ $today = date('Y-m-d');
             return;
         }
         try {
-            const response = await fetch('/university_timetable/admin/proxy/index.php?ajax=timetables&source=' + encodeURIComponent(source.value), {
+            const response = await fetch('/admin/proxy/index.php?ajax=timetables&source=' + encodeURIComponent(source.value), {
                 headers: {'Accept': 'application/json'}
             });
             const data = await response.json();
@@ -2469,7 +2469,7 @@ $today = date('Y-m-d');
 
         status.textContent = 'Loading timetable entries...';
 
-        const url = '/university_timetable/admin/proxy/index.php'
+        const url = '/admin/proxy/index.php'
             + '?ajax=entries'
             + '&source=' + encodeURIComponent(source.value)
             + '&timetable_group=' + encodeURIComponent(timetable.value)
@@ -2551,7 +2551,7 @@ $today = date('Y-m-d');
         classroomList.innerHTML = '<div class="text-muted small">Checking classrooms...</div>';
         laboratoryList.innerHTML = '<div class="text-muted small">Checking laboratories...</div>';
 
-        const url = '/university_timetable/admin/proxy/index.php'
+        const url = '/admin/proxy/index.php'
             + '?ajax=availability'
             + '&day=' + encodeURIComponent(day.value)
             + '&slot=' + encodeURIComponent(row.lecture_slot || '')

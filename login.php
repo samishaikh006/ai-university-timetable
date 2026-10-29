@@ -221,7 +221,7 @@ unset($_SESSION['login_error']);
 <div class="brand">
 <img
     class="brand-logo"
-    src="/university_timetable/assets/images/aitg-logo.png"
+    src="/assets/images/aitg-logo.png"
     alt="AITG — AI Timetable Generator logo"
     width="78"
     height="78"
@@ -281,7 +281,7 @@ unset($_SESSION['login_error']);
 ">
     Don't have an account?
     <a
-        href="/university_timetable/create_user.php"
+        href="/create_user.php"
         style="
             color:#93c5fd;
             font-weight:650;

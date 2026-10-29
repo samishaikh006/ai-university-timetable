@@ -249,7 +249,7 @@ function sidebarEscape(string $value): string
          ===================================================== -->
 
     <a
-        href="/university_timetable/dashboard.php"
+        href="/dashboard.php"
         class="top-brand"
     >
 
@@ -287,7 +287,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php"
+            href="/dashboard.php"
             class="top-nav-link
             <?php echo ($current_page == 'dashboard') ? 'active' : ''; ?>"
         >
@@ -307,7 +307,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=departments"
+            href="/dashboard.php?page=departments"
             class="top-nav-link
             <?php echo ($current_page == 'departments') ? 'active' : ''; ?>"
         >
@@ -373,7 +373,7 @@ function sidebarEscape(string $value): string
             >
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty"
+                    href="/dashboard.php?page=faculty"
                     class="top-dropdown-item"
                 >
 
@@ -387,7 +387,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty_availability"
+                    href="/dashboard.php?page=faculty_availability"
                     class="top-dropdown-item"
                 >
 
@@ -401,7 +401,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty_subjects"
+                    href="/dashboard.php?page=faculty_subjects"
                     class="top-dropdown-item"
                 >
 
@@ -424,7 +424,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=subjects"
+            href="/dashboard.php?page=subjects"
             class="top-nav-link
             <?php echo ($current_page == 'subjects') ? 'active' : ''; ?>"
         >
@@ -444,7 +444,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=classrooms"
+            href="/dashboard.php?page=classrooms"
             class="top-nav-link
             <?php echo ($current_page == 'classrooms') ? 'active' : ''; ?>"
         >
@@ -464,7 +464,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=laboratories"
+            href="/dashboard.php?page=laboratories"
             class="top-nav-link
             <?php echo ($current_page == 'laboratories') ? 'active' : ''; ?>"
         >
@@ -527,7 +527,7 @@ function sidebarEscape(string $value): string
             >
 
                 <a
-                    href="/university_timetable/dashboard.php?page=timetable_settings"
+                    href="/dashboard.php?page=timetable_settings"
                     class="top-dropdown-item"
                 >
 
@@ -541,7 +541,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=view_timetable"
+                    href="/dashboard.php?page=view_timetable"
                     class="top-dropdown-item"
                 >
 
@@ -555,7 +555,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=generate_timetable"
+                    href="/dashboard.php?page=generate_timetable"
                     class="top-dropdown-item"
                 >
 
@@ -569,7 +569,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=manual_timetable"
+                    href="/dashboard.php?page=manual_timetable"
                     class="top-dropdown-item"
                 >
 
@@ -583,7 +583,7 @@ function sidebarEscape(string $value): string
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=manage_generated_timetables"
+                    href="/dashboard.php?page=manage_generated_timetables"
                     class="top-dropdown-item"
                 >
 
@@ -607,7 +607,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=generate_timetable"
+            href="/dashboard.php?page=generate_timetable"
             class="top-ai-link
             <?php echo ($current_page == 'generate_timetable') ? 'active' : ''; ?>"
         >
@@ -630,7 +630,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=ai_assistant"
+            href="/dashboard.php?page=ai_assistant"
             class="top-ai-link
             <?php echo ($current_page == 'ai_assistant') ? 'active' : ''; ?>"
         >
@@ -654,7 +654,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=proxy"
+            href="/dashboard.php?page=proxy"
             class="top-nav-link
             <?php echo ($current_page == 'proxy') ? 'active' : ''; ?>"
         >
@@ -674,7 +674,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/dashboard.php?page=reports"
+            href="/dashboard.php?page=reports"
             class="top-nav-link
             <?php echo ($current_page == 'reports') ? 'active' : ''; ?>"
         >
@@ -689,7 +689,7 @@ function sidebarEscape(string $value): string
 
 
         <a
-            href="/university_timetable/dashboard.php?page=syllabus_tracker"
+            href="/dashboard.php?page=syllabus_tracker"
             class="top-nav-link
             <?php echo ($current_page == 'syllabus_tracker') ? 'active' : ''; ?>"
         >
@@ -790,7 +790,7 @@ function sidebarEscape(string $value): string
                         ?>
 
                         <a
-                            href="/university_timetable/admin_requests.php"
+                            href="/admin_requests.php"
                             class="top-notification-item"
                         >
 
@@ -823,7 +823,7 @@ function sidebarEscape(string $value): string
 
                 <div class="top-notification-footer">
 
-                    <a href="/university_timetable/admin_requests.php">
+                    <a href="/admin_requests.php">
                         View all teacher requests
                     </a>
 
@@ -870,7 +870,7 @@ function sidebarEscape(string $value): string
              ================================================= -->
 
         <a
-            href="/university_timetable/logout.php"
+            href="/logout.php"
             class="top-logout"
             title="Logout"
         >

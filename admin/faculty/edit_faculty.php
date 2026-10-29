@@ -113,7 +113,7 @@ if (
         <div class="card-body">
 
             <form
-                action="/university_timetable/admin/faculty/update_faculty.php"
+                action="/admin/faculty/update_faculty.php"
                 method="POST"
             >
 
@@ -432,7 +432,7 @@ if (
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty"
+                    href="/dashboard.php?page=faculty"
                     class="btn btn-secondary"
                 >
 

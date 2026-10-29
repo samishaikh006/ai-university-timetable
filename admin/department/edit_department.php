@@ -34,7 +34,7 @@ $row = mysqli_fetch_assoc($result);
         <div class="card-body">
 
             <form
-                action="/university_timetable/admin/department/update_department.php"
+                action="/admin/department/update_department.php"
                 method="POST"
             >
 
@@ -116,7 +116,7 @@ $row = mysqli_fetch_assoc($result);
                 </button>
 
                 <a
-                    href="/university_timetable/dashboard.php?page=departments"
+                    href="/dashboard.php?page=departments"
                     class="btn btn-secondary"
                 >
                     Cancel

@@ -317,7 +317,7 @@ function conflictPreview(mysqli $conn, array $entry, string $newDay, int $newSlo
 }
 
 function callSaveEndpoint(array $payload): array {
-    $url = 'http://localhost/university_timetable/admin/timetable/save_timetable_edit.php';
+    $url = 'http://localhost/admin/timetable/save_timetable_edit.php';
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [

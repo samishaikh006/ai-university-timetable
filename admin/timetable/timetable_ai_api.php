@@ -1278,7 +1278,7 @@ if ($action === 'generate') {
 
 
     $url =
-        'http://localhost/university_timetable/admin/timetable/process_generate_ga_optimized.php';
+        'http://localhost/admin/timetable/process_generate_ga_optimized.php';
 
 
     $ch =

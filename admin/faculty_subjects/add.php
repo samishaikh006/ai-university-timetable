@@ -476,7 +476,7 @@ $invalidCount = max(0, (int)($_GET['invalid'] ?? 0));
 
         <a
 
-            href="/university_timetable/dashboard.php?page=faculty_subjects"
+            href="/dashboard.php?page=faculty_subjects"
 
             class="btn btn-secondary"
 
@@ -797,7 +797,7 @@ $invalidCount = max(0, (int)($_GET['invalid'] ?? 0));
 
                     <form
 
-                        action="/university_timetable/admin/faculty_subjects/save.php"
+                        action="/admin/faculty_subjects/save.php"
 
                         method="POST"
 
@@ -1231,7 +1231,7 @@ $invalidCount = max(0, (int)($_GET['invalid'] ?? 0));
 
                             <a
 
-                                href="/university_timetable/dashboard.php?page=faculty_subjects"
+                                href="/dashboard.php?page=faculty_subjects"
 
                                 class="btn btn-secondary"
 
@@ -1311,7 +1311,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 window.location.href =
 
-                    "/university_timetable/dashboard.php?page=add_faculty_subject";
+                    "/dashboard.php?page=add_faculty_subject";
 
 
 
@@ -1323,7 +1323,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             window.location.href =
 
-                "/university_timetable/dashboard.php?page=add_faculty_subject&faculty_id="
+                "/dashboard.php?page=add_faculty_subject&faculty_id="
 
                 + encodeURIComponent(facultyId);
 

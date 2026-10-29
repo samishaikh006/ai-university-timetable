@@ -89,7 +89,7 @@ natcasesort($departmentOptions);
             <h2 class="mb-1">Subject Management</h2>
             <p class="text-muted mb-0">Each course/division is listed separately, with its own faculty mapping.</p>
         </div>
-        <a href="/university_timetable/dashboard.php?page=add_subject" class="btn btn-primary">Add Subject</a>
+        <a href="/dashboard.php?page=add_subject" class="btn btn-primary">Add Subject</a>
     </div>
 
     <div class="card shadow-sm mb-3">
@@ -219,11 +219,11 @@ natcasesort($departmentOptions);
                         <td><?= htmlspecialchars($practicalDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($labDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td class="text-nowrap">
-                            <a class="btn btn-sm btn-warning mb-1" href="/university_timetable/dashboard.php?page=edit_subject&id=<?= (int)$row['subject_id'] ?>">Edit</a>
+                            <a class="btn btn-sm btn-warning mb-1" href="/dashboard.php?page=edit_subject&id=<?= (int)$row['subject_id'] ?>">Edit</a>
                             <?php if (!$mapped): ?>
-                                <a class="btn btn-sm btn-primary mb-1" href="/university_timetable/dashboard.php?page=add_faculty_subject">Map faculty</a>
+                                <a class="btn btn-sm btn-primary mb-1" href="/dashboard.php?page=add_faculty_subject">Map faculty</a>
                             <?php endif; ?>
-                            <a class="btn btn-sm btn-danger mb-1" href="/university_timetable/admin/subjects/delete.php?id=<?= (int)$row['subject_id'] ?>" onclick="return confirm('Delete this subject?')">Delete</a>
+                            <a class="btn btn-sm btn-danger mb-1" href="/admin/subjects/delete.php?id=<?= (int)$row['subject_id'] ?>" onclick="return confirm('Delete this subject?')">Delete</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

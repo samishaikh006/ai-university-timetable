@@ -3935,7 +3935,7 @@ $departmentLabel =
             <div class="d-flex flex-wrap gap-2 mt-4">
 
                 <a
-                    href="/university_timetable/dashboard.php?page=view_timetable<?php
+                    href="/dashboard.php?page=view_timetable<?php
                         foreach ($departmentIds as $deptId) {
                             echo '&department_ids[]=' . (int)$deptId;
                         }
@@ -4000,7 +4000,7 @@ $departmentLabel =
                 ): ?>
 
                     <a
-                        href="/university_timetable/admin/timetable/process_generate_ga_all.php"
+                        href="/admin/timetable/process_generate_ga_all.php"
                         class="btn btn-success"
                     >
 
@@ -4014,7 +4014,7 @@ $departmentLabel =
                     setTimeout(function () {
 
                         window.location.href =
-                            "/university_timetable/admin/timetable/process_generate_ga_all.php";
+                            "/admin/timetable/process_generate_ga_all.php";
 
                     }, 1200);
 
@@ -4023,7 +4023,7 @@ $departmentLabel =
                 <?php else: ?>
 
                     <a
-                        href="/university_timetable/dashboard.php?page=generate_timetable"
+                        href="/dashboard.php?page=generate_timetable"
                         class="btn btn-success"
                     >
 

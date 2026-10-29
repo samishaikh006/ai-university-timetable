@@ -724,7 +724,7 @@ body{
 
             <a
                 class="btn btn-primary btn-sm px-3"
-                href="/university_timetable/admin/ai_assistant/"
+                href="/admin/ai_assistant/"
             >
                 <i class="bi bi-stars me-1"></i>
                 AI Assistant
@@ -732,7 +732,7 @@ body{
 
             <a
                 class="logout"
-                href="/university_timetable/logout.php"
+                href="/logout.php"
             >
                 <i class="bi bi-box-arrow-right me-1"></i>
                 Logout
@@ -789,7 +789,7 @@ body{
             </div>
 
             <a
-                href="/university_timetable/admin/ai_assistant/"
+                href="/admin/ai_assistant/"
                 class="btn btn-primary px-3"
             >
                 <i class="bi bi-stars me-1"></i>
@@ -1108,7 +1108,7 @@ body{
             </div>
 
             <a
-                href="/university_timetable/admin_faculty_attendance.php"
+                href="/admin_faculty_attendance.php"
                 class="btn btn-sm btn-outline-primary"
             >
                 <i class="bi bi-pencil-square me-1"></i>

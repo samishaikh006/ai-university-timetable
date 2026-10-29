@@ -378,7 +378,7 @@ body{
             </div>
         </div>
 
-        <a href="/university_timetable/teacher_dashboard.php"
+        <a href="/teacher_dashboard.php"
            class="btn btn-outline-primary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
             Teacher Dashboard

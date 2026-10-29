@@ -2851,7 +2851,7 @@ body.manual-dragging * {
                         <div class="teacher-note-actions">
 
                             <a
-                                href="/university_timetable/admin_requests.php"
+                                href="/admin_requests.php"
                                 class="btn btn-sm btn-outline-primary"
                                 target="_blank"
                                 rel="noopener"
@@ -2884,7 +2884,7 @@ body.manual-dragging * {
 
     <form
         method="POST"
-        action="/university_timetable/dashboard.php?page=manual_timetable"
+        action="/dashboard.php?page=manual_timetable"
     >
 
         <div class="manual-card">

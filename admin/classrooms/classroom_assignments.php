@@ -116,7 +116,7 @@ while ($res && ($row = mysqli_fetch_assoc($res))) $divisions[] = $row;
     <div class="ca-card mb-4">
         <div class="ca-card-header">Select Department</div>
         <div class="ca-card-body">
-            <form method="GET" action="/university_timetable/dashboard.php" class="row g-3 align-items-end">
+            <form method="GET" action="/dashboard.php" class="row g-3 align-items-end">
                 <input type="hidden" name="page" value="classroom_assignments">
                 <div class="col-md-5">
                     <label class="form-label fw-semibold">Department</label>
@@ -138,7 +138,7 @@ while ($res && ($row = mysqli_fetch_assoc($res))) $divisions[] = $row;
         </div>
     </div>
 
-    <form method="POST" action="/university_timetable/dashboard.php?page=classroom_assignments">
+    <form method="POST" action="/dashboard.php?page=classroom_assignments">
         <input type="hidden" name="department_id" value="<?= (int)$selectedDepartment ?>">
         <div class="ca-card">
             <div class="ca-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -192,7 +192,7 @@ while ($res && ($row = mysqli_fetch_assoc($res))) $divisions[] = $row;
                     <button type="submit" name="save_assignments" class="btn btn-primary">
                         <i class="bi bi-save me-1"></i> Save Fixed Room Assignments
                     </button>
-                    <a href="/university_timetable/dashboard.php?page=classrooms" class="btn btn-outline-secondary">← Back to Classrooms</a>
+                    <a href="/dashboard.php?page=classrooms" class="btn btn-outline-secondary">← Back to Classrooms</a>
                 </div>
             <?php endif; ?>
         </div>

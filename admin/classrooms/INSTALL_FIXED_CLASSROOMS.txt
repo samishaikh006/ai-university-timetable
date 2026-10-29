@@ -11,7 +11,7 @@ FIXED CLASSROOM PER DIVISION - INSTALLATION
 
 3. In admin/classrooms/index.php, add this button near the existing + Add Classroom button:
 
-   <a href="/university_timetable/dashboard.php?page=classroom_assignments"
+   <a href="/dashboard.php?page=classroom_assignments"
       class="btn btn-outline-primary">
        <i class="bi bi-pin-angle me-1"></i> Fixed Room Assignments
    </a>

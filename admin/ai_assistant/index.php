@@ -332,7 +332,7 @@ async function sendMessage() {
     const typingBubble = addTypingBubble();
 
     try {
-        const response = await fetch('/university_timetable/admin/ai_assistant/chat.php', {
+        const response = await fetch('/admin/ai_assistant/chat.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

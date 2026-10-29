@@ -104,7 +104,7 @@ function tableExists(mysqli $conn, string $table): bool
 function callTimetableAI(array $payload): array
 {
     $url =
-        'http://localhost/university_timetable/admin/timetable/timetable_ai_api.php';
+        'http://localhost/admin/timetable/timetable_ai_api.php';
 
     $ch = curl_init($url);
 
@@ -173,7 +173,7 @@ function callTimetableAI(array $payload): array
 
 function callTimetableModifyAI(array $payload): array
 {
-    $url = 'http://localhost/university_timetable/admin/timetable/timetable_ai_modify_api.php';
+    $url = 'http://localhost/admin/timetable/timetable_ai_modify_api.php';
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [

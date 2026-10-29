@@ -11,7 +11,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /university_timetable/dashboard.php?page=subjects');
+    header('Location: /dashboard.php?page=subjects');
     exit;
 }
 
@@ -324,7 +324,7 @@ try {
 
     mysqli_commit($conn);
 
-    header('Location: /university_timetable/dashboard.php?page=subjects&added=1');
+    header('Location: /dashboard.php?page=subjects&added=1');
     exit;
 
 } catch (Throwable $e) {

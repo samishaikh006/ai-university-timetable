@@ -16,14 +16,14 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/genetic_algorithm.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /university_timetable/dashboard.php?page=generate_timetable');
+    header('Location: /dashboard.php?page=generate_timetable');
     exit;
 }
 
 function stopGeneration(string $message): void
 {
     $_SESSION['ga_error'] = $message;
-    header('Location: /university_timetable/dashboard.php?page=generate_timetable');
+    header('Location: /dashboard.php?page=generate_timetable');
     exit;
 }
 
@@ -708,7 +708,7 @@ $_SESSION['ga_result'] = [
 
 $redirectDepartment = (int)$departmentIds[0];
 $redirectDivision = ($mode === 'single' && count($divisionIds) === 1) ? (int)$divisionIds[0] : 0;
-$redirectUrl = '/university_timetable/dashboard.php?page=view_timetable'
+$redirectUrl = '/dashboard.php?page=view_timetable'
     . '&department_id=' . $redirectDepartment
     . '&semester_id=' . (int)$semesterId;
 if ($redirectDivision > 0) $redirectUrl .= '&division_id=' . $redirectDivision;

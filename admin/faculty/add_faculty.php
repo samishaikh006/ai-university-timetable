@@ -22,7 +22,7 @@ $result = mysqli_query($conn, "
         <div class="card-body">
 
             <form
-                action="/university_timetable/admin/faculty/save_faculty.php"
+                action="/admin/faculty/save_faculty.php"
                 method="POST"
                 enctype="multipart/form-data"
             >
@@ -222,7 +222,7 @@ $result = mysqli_query($conn, "
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty"
+                    href="/dashboard.php?page=faculty"
                     class="btn btn-secondary"
                 >
 

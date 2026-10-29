@@ -66,7 +66,7 @@ $missingTotal = count($rows) - $mappedTotal;
             <h2 class="mb-1">Faculty Subject Mapping</h2>
             <p class="text-muted mb-0">Find mapped subjects and identify subjects without any faculty assignment.</p>
         </div>
-        <a href="/university_timetable/dashboard.php?page=add_faculty_subject" class="btn btn-primary">Add Mapping</a>
+        <a href="/dashboard.php?page=add_faculty_subject" class="btn btn-primary">Add Mapping</a>
     </div>
 
     <div class="row g-3 mb-3">
@@ -136,7 +136,7 @@ $missingTotal = count($rows) - $mappedTotal;
                         <td><?= $facultyNames !== '' ? htmlspecialchars($facultyNames, ENT_QUOTES, 'UTF-8') : '<span class="text-danger">No faculty mapped</span>' ?></td>
                         <td><?= $isMapped ? '<span class="badge bg-success">Mapped</span>' : '<span class="badge bg-danger">Missing mapping</span>' ?></td>
                         <td class="text-nowrap">
-                            <a class="btn btn-sm <?= $isMapped ? 'btn-warning' : 'btn-primary' ?>" href="/university_timetable/dashboard.php?page=edit_subject_mapping&amp;subject_id=<?= (int)$row['subject_id'] ?>&amp;division_id=<?= (int)$row['division_id'] ?>"><?= $isMapped ? 'Edit faculty mapping' : 'Assign faculty' ?></a>
+                            <a class="btn btn-sm <?= $isMapped ? 'btn-warning' : 'btn-primary' ?>" href="/dashboard.php?page=edit_subject_mapping&amp;subject_id=<?= (int)$row['subject_id'] ?>&amp;division_id=<?= (int)$row['division_id'] ?>"><?= $isMapped ? 'Edit faculty mapping' : 'Assign faculty' ?></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

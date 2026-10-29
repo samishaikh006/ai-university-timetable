@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $semesterNumber = trim((string)($_POST['semester_number'] ?? ''));
 
 $scriptUrl =
-    'http://localhost/university_timetable/admin/timetable/process_generate_ga_optimized.php';
+    'http://localhost/admin/timetable/process_generate_ga_optimized.php';
 
 
 function h($v) {
@@ -167,14 +167,14 @@ if ($semesterNumber === 'all') {
             <div class="d-flex gap-2 mb-5">
 
                 <a
-                    href="/university_timetable/dashboard.php?page=generate_timetable"
+                    href="/dashboard.php?page=generate_timetable"
                     class="btn btn-primary"
                 >
                     🤖 Generate Again
                 </a>
 
                 <a
-                    href="/university_timetable/dashboard.php?page=view_timetable"
+                    href="/dashboard.php?page=view_timetable"
                     class="btn btn-success"
                 >
                     📅 View Timetable

@@ -98,7 +98,7 @@ if (!$result) {
 
 
     <a
-        href="/university_timetable/dashboard.php?page=add_faculty"
+        href="/dashboard.php?page=add_faculty"
         class="btn btn-primary"
     >
 
@@ -214,7 +214,7 @@ if (!$result) {
                                 </p>
 
                                 <a
-                                    href="/university_timetable/dashboard.php?page=add_faculty"
+                                    href="/dashboard.php?page=add_faculty"
                                     class="btn btn-primary"
                                 >
                                     <i class="bi bi-plus-circle"></i>
@@ -454,7 +454,7 @@ if (!$result) {
                                         <!-- EDIT -->
 
                                         <a
-                                            href="/university_timetable/dashboard.php?page=edit_faculty&id=<?= urlencode(
+                                            href="/dashboard.php?page=edit_faculty&id=<?= urlencode(
                                                 $row['faculty_id']
                                             ) ?>"
                                             class="btn btn-warning btn-sm"
@@ -470,7 +470,7 @@ if (!$result) {
                                         <!-- DELETE -->
 
                                         <a
-                                            href="/university_timetable/admin/faculty/delete_faculty.php?id=<?= urlencode(
+                                            href="/admin/faculty/delete_faculty.php?id=<?= urlencode(
                                                 $row['faculty_id']
                                             ) ?>"
                                             class="btn btn-danger btn-sm"

@@ -10,7 +10,7 @@ $result = mysqli_query($conn,"SELECT * FROM classrooms ORDER BY room_no ASC");
 
         <h2>🏫 Classroom Management</h2>
 
-        <a href="/university_timetable/dashboard.php?page=add_classroom"
+        <a href="/dashboard.php?page=add_classroom"
            class="btn btn-primary">
             <i class="bi bi-plus-circle"></i> Add Classroom
         </a>
@@ -62,12 +62,12 @@ $result = mysqli_query($conn,"SELECT * FROM classrooms ORDER BY room_no ASC");
 
                         <td>
 
-                            <a href="/university_timetable/dashboard.php?page=edit_classroom&id=<?php echo $row['room_id']; ?>"
+                            <a href="/dashboard.php?page=edit_classroom&id=<?php echo $row['room_id']; ?>"
                                class="btn btn-warning btn-sm">
                                 Edit
                             </a>
 
-                            <a href="/university_timetable/admin/classrooms/delete.php?id=<?php echo $row['room_id']; ?>"
+                            <a href="/admin/classrooms/delete.php?id=<?php echo $row['room_id']; ?>"
                                class="btn btn-danger btn-sm"
                                onclick="return confirm('Are you sure you want to delete this classroom?');">
                                  Delete

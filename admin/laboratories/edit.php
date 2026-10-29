@@ -115,7 +115,7 @@ required>
 Update Laboratory
 </button>
 
-<a href="/university_timetable/dashboard.php?page=laboratories"
+<a href="/dashboard.php?page=laboratories"
 class="btn btn-secondary">
 Cancel
 </a>

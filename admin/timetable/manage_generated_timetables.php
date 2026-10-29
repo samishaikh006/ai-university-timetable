@@ -27,7 +27,7 @@ function redirectSelf(string $message = '', string $type = 'success'): void
         && MANAGE_GENERATED_TIMETABLES_EMBEDDED;
 
     $url = $embedded
-        ? '/university_timetable/dashboard.php?page=manage_generated_timetables'
+        ? '/dashboard.php?page=manage_generated_timetables'
         : strtok($_SERVER['REQUEST_URI'], '?');
 
     if ($message !== '') {
@@ -387,7 +387,7 @@ if (!$isEmbedded):
                         <?= count($rows) ?> division timetable set(s) • <?= $totalRows ?> database row(s)
                     </div>
                 </div>
-                <a href="/university_timetable/dashboard.php?page=view_timetable" class="btn btn-primary">
+                <a href="/dashboard.php?page=view_timetable" class="btn btn-primary">
                     📅 View Timetable
                 </a>
             </div>
@@ -401,7 +401,7 @@ if (!$isEmbedded):
                     <div style="font-size:48px">📭</div>
                     <h4>No generated timetable found</h4>
                     <p class="text-muted mb-3">Generate a timetable from the AI Generator first.</p>
-                    <a href="/university_timetable/dashboard.php?page=generate_timetable" class="btn btn-primary">Generate Timetable</a>
+                    <a href="/dashboard.php?page=generate_timetable" class="btn btn-primary">Generate Timetable</a>
                 </div>
             <?php else: ?>
                 <div class="table-responsive">

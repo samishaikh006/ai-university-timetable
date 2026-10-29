@@ -384,7 +384,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
 
     <!-- FORM -->
     <form method="POST"
-          action="/university_timetable/admin/timetable/process_generate_ga_optimized.php"
+          action="/admin/timetable/process_generate_ga_optimized.php"
           id="gaGeneratorForm">
 
 

@@ -633,9 +633,9 @@ foreach ($rows as $row) {
             [
                 'title' => $title,
                 'body' => $body,
-                'icon' => '/university_timetable/assets/img/icon-192.png',
-                'badge' => '/university_timetable/assets/img/icon-192.png',
-                'url' => '/university_timetable/teacher_dashboard.php',
+                'icon' => '/assets/img/icon-192.png',
+                'badge' => '/assets/img/icon-192.png',
+                'url' => '/teacher_dashboard.php',
                 'tag' => 'lecture-reminder-' . $timetableId . '-' . $checkDateString,
                 'timetable_id' => $timetableId,
                 'lecture_date' => $checkDateString,

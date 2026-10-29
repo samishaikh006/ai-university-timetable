@@ -83,7 +83,7 @@ $assignments = mysqli_query($conn, "
                 prevent simultaneous classroom conflicts.
             </div>
 
-            <form method="POST" action="/university_timetable/admin/classrooms/save_division_classroom.php">
+            <form method="POST" action="/admin/classrooms/save_division_classroom.php">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-4">
                         <label class="form-label fw-bold">Department</label>
@@ -171,7 +171,7 @@ $assignments = mysqli_query($conn, "
                                 <td>
                                     <a
                                         class="btn btn-sm btn-outline-danger"
-                                        href="/university_timetable/admin/classrooms/delete_division_classroom.php?id=<?= (int)$a['assignment_id'] ?>"
+                                        href="/admin/classrooms/delete_division_classroom.php?id=<?= (int)$a['assignment_id'] ?>"
                                         onclick="return confirm('Remove this fixed classroom assignment?');"
                                     >
                                         🗑 Remove

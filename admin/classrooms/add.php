@@ -100,7 +100,7 @@ required>
 Save Classroom
 </button>
 
-<a href="/university_timetable/dashboard.php?page=classrooms"
+<a href="/dashboard.php?page=classrooms"
 class="btn btn-secondary">
 Cancel
 </a>

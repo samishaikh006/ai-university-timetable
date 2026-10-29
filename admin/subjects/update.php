@@ -17,7 +17,7 @@
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
         header(
-            "Location: /university_timetable/dashboard.php?page=subjects"
+            "Location: /dashboard.php?page=subjects"
         );
 
         exit;
@@ -161,7 +161,7 @@
 
                 <p>Subject ID is missing.</p>
 
-                <a href='/university_timetable/dashboard.php?page=subjects'>
+                <a href='/dashboard.php?page=subjects'>
                     ← Back to Subjects
                 </a>
             </div>
@@ -270,7 +270,7 @@
 
                 <p>The selected subject does not exist.</p>
 
-                <a href='/university_timetable/dashboard.php?page=subjects'>
+                <a href='/dashboard.php?page=subjects'>
                     ← Back to Subjects
                 </a>
             </div>
@@ -996,7 +996,7 @@ $fixed_lab_ids = isset($_POST['fixed_lab_id']) && is_array($_POST['fixed_lab_id'
         // ========================================================
 
         header(
-            "Location: /university_timetable/dashboard.php?page=subjects&updated=1"
+            "Location: /dashboard.php?page=subjects&updated=1"
         );
 
         exit;

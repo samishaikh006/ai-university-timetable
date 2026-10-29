@@ -4015,7 +4015,7 @@ $departmentLabel =
                 <section class="ga-panel" aria-labelledby="ga-fix-heading">
                     <h4 id="ga-fix-heading">🛠️ Try to place the missing sessions</h4>
                     <p>Choose a retry strategy. Stronger GA keeps all configured workloads. The workload-relief option reduces theory by one only for a subject/division with an unplaced theory session and at least 3 theory lectures; practical hours remain unchanged. The reduction applies to this generation only and does not edit saved subject settings.</p>
-                    <form method="POST" action="/university_timetable/admin/timetable/process_generate_ga_optimized.php">
+                    <form method="POST" action="/admin/timetable/process_generate_ga_optimized.php">
                         <?php
                         $reducePairValues = [];
                         foreach ($unscheduled as $missingForRetry) {
@@ -4603,7 +4603,7 @@ $departmentLabel =
             <div class="d-flex flex-wrap gap-2 mt-4">
 
                 <a
-                    href="/university_timetable/dashboard.php?page=view_timetable<?php
+                    href="/dashboard.php?page=view_timetable<?php
                         foreach ($departmentIds as $deptId) {
                             echo '&department_ids[]=' . (int)$deptId;
                         }
@@ -4668,7 +4668,7 @@ $departmentLabel =
                 ): ?>
 
                     <a
-                        href="/university_timetable/admin/timetable/process_generate_ga_all.php"
+                        href="/admin/timetable/process_generate_ga_all.php"
                         class="btn btn-success"
                     >
 
@@ -4682,7 +4682,7 @@ $departmentLabel =
                     setTimeout(function () {
 
                         window.location.href =
-                            "/university_timetable/admin/timetable/process_generate_ga_all.php";
+                            "/admin/timetable/process_generate_ga_all.php";
 
                     }, 1200);
 
@@ -4691,7 +4691,7 @@ $departmentLabel =
                 <?php else: ?>
 
                     <a
-                        href="/university_timetable/dashboard.php?page=generate_timetable"
+                        href="/dashboard.php?page=generate_timetable"
                         class="btn btn-success"
                     >
 

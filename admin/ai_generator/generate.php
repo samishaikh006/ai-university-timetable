@@ -438,7 +438,7 @@ $divisions = mysqli_query($conn, "
 
 
                 <a
-                    href="/university_timetable/dashboard.php"
+                    href="/dashboard.php"
                     class="btn btn-secondary btn-lg"
                 >
 

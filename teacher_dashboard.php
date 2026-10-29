@@ -1048,7 +1048,7 @@ body{
                 <div class="user-role">Teacher</div>
             </div>
 
-            <a href="/university_timetable/logout.php" class="logout">
+            <a href="/logout.php" class="logout">
                 <i class="bi bi-box-arrow-right me-1"></i>
                 Logout
             </a>
@@ -1079,15 +1079,15 @@ body{
                 <i class="bi bi-bell me-1"></i>
                 Enable Notifications
             </button>
-<button type="button" class="hero-btn" data-open-panel="history" data-panel-url="/university_timetable/teacher_lecture_history.php">
+<button type="button" class="hero-btn" data-open-panel="history" data-panel-url="/teacher_lecture_history.php">
                 <i class="bi bi-check2-square"></i> Lecture History
             </button>
 
-            <button type="button" class="hero-btn" data-open-panel="requests" data-panel-url="/university_timetable/teacher_requests.php">
+            <button type="button" class="hero-btn" data-open-panel="requests" data-panel-url="/teacher_requests.php">
                 <i class="bi bi-send"></i> Requests to Admin
             </button>
 
-            <button type="button" class="hero-btn" data-open-panel="assistant" data-panel-url="/university_timetable/admin/ai_assistant/">
+            <button type="button" class="hero-btn" data-open-panel="assistant" data-panel-url="/admin/ai_assistant/">
                 <i class="bi bi-stars"></i> AI Assistant
             </button>
 
@@ -1104,9 +1104,9 @@ body{
     <section class="teacher-workspace" id="teacherWorkspace" aria-label="Teacher workspace">
         <div class="teacher-workspace-nav">
             <button type="button" data-workspace-tab="dashboard"> <i class="bi bi-house me-1"></i> Dashboard </button>
-            <button type="button" data-workspace-tab="history" data-panel-url="/university_timetable/teacher_lecture_history.php"><i class="bi bi-check2-square me-1"></i> Lecture History</button>
-            <button type="button" data-workspace-tab="requests" data-panel-url="/university_timetable/teacher_requests.php"><i class="bi bi-send me-1"></i> Requests to Admin</button>
-            <button type="button" data-workspace-tab="assistant" data-panel-url="/university_timetable/admin/ai_assistant/"><i class="bi bi-stars me-1"></i> AI Assistant</button>
+            <button type="button" data-workspace-tab="history" data-panel-url="/teacher_lecture_history.php"><i class="bi bi-check2-square me-1"></i> Lecture History</button>
+            <button type="button" data-workspace-tab="requests" data-panel-url="/teacher_requests.php"><i class="bi bi-send me-1"></i> Requests to Admin</button>
+            <button type="button" data-workspace-tab="assistant" data-panel-url="/admin/ai_assistant/"><i class="bi bi-stars me-1"></i> AI Assistant</button>
             <button type="button" class="teacher-workspace-close" id="closeTeacherWorkspace"><i class="bi bi-x-lg me-1"></i> Close panel</button>
         </div>
         <div class="teacher-workspace-frame-wrap">
@@ -1564,7 +1564,7 @@ body{
                         <p>Submit availability notes and timetable-related requests.</p>
                     </div>
 
-                    <button type="button" data-open-panel="requests" data-panel-url="/university_timetable/teacher_requests.php" class="btn btn-sm btn-primary">
+                    <button type="button" data-open-panel="requests" data-panel-url="/teacher_requests.php" class="btn btn-sm btn-primary">
                         <i class="bi bi-plus-lg me-1"></i>
                         New Request
                     </button>
@@ -1621,7 +1621,7 @@ body{
 
                     <div class="d-grid gap-2">
 
-                        <button type="button" class="quick-link" data-open-panel="history" data-panel-url="/university_timetable/teacher_lecture_history.php">
+                        <button type="button" class="quick-link" data-open-panel="history" data-panel-url="/teacher_lecture_history.php">
                             <div class="quick-icon">
                                 <i class="bi bi-check2-square"></i>
                             </div>
@@ -1634,7 +1634,7 @@ body{
                             <i class="bi bi-chevron-right ms-auto text-muted"></i>
                         </button>
 
-                        <button type="button" class="quick-link" data-open-panel="requests" data-panel-url="/university_timetable/teacher_requests.php">
+                        <button type="button" class="quick-link" data-open-panel="requests" data-panel-url="/teacher_requests.php">
                             <div class="quick-icon">
                                 <i class="bi bi-envelope-paper"></i>
                             </div>
@@ -1647,7 +1647,7 @@ body{
                             <i class="bi bi-chevron-right ms-auto text-muted"></i>
                         </button>
 
-                        <button type="button" class="quick-link" data-open-panel="assistant" data-panel-url="/university_timetable/admin/ai_assistant/">
+                        <button type="button" class="quick-link" data-open-panel="assistant" data-panel-url="/admin/ai_assistant/">
                             <div class="quick-icon">
                                 <i class="bi bi-stars"></i>
                             </div>
@@ -1692,13 +1692,13 @@ body{
         document.getElementById('markAllNotificationsRead');
 
     const feedUrl =
-        '/university_timetable/teacher_notification_api.php?action=feed';
+        '/teacher_notification_api.php?action=feed';
 
     const pushKeyUrl =
-        '/university_timetable/vapid_public_key.php';
+        '/vapid_public_key.php';
 
     const pushSubscribeUrl =
-        '/university_timetable/teacher_push_subscribe.php';
+        '/teacher_push_subscribe.php';
 
     let serviceWorkerRegistration = null;
     let pushEnabled = false;
@@ -1783,10 +1783,10 @@ body{
 
             serviceWorkerRegistration =
                 await navigator.serviceWorker.register(
-                    '/university_timetable/sw.js',
+                    '/sw.js',
                     {
                         scope:
-                            '/university_timetable/'
+                            '/'
                     }
                 );
 
@@ -2208,7 +2208,7 @@ body{
                     );
 
                     fetch(
-                        '/university_timetable/teacher_notification_api.php?action=mark_read',
+                        '/teacher_notification_api.php?action=mark_read',
                         {
                             method: 'POST',
                             credentials: 'same-origin',
@@ -2380,10 +2380,10 @@ body{
             body: body || '',
 
             icon:
-                '/university_timetable/assets/img/icon-192.png',
+                '/assets/img/icon-192.png',
 
             badge:
-                '/university_timetable/assets/img/icon-192.png',
+                '/assets/img/icon-192.png',
 
             tag:
                 tag || 'teacher-notification',
@@ -2395,7 +2395,7 @@ body{
 
             data: {
                 url:
-                    '/university_timetable/teacher_dashboard.php'
+                    '/teacher_dashboard.php'
             }
         };
 
@@ -2454,7 +2454,7 @@ body{
                 try {
 
                     await fetch(
-                        '/university_timetable/teacher_notification_api.php?action=mark_all_read',
+                        '/teacher_notification_api.php?action=mark_all_read',
                         {
                             method: 'POST',
                             credentials: 'same-origin'

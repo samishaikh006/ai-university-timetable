@@ -347,7 +347,7 @@ body{
         <div class="d-flex gap-2">
 
             <a
-                href="/university_timetable/dashboard.php"
+                href="/dashboard.php"
                 class="btn btn-outline-primary btn-sm"
             >
                 <i class="bi bi-speedometer2 me-1"></i>
@@ -355,7 +355,7 @@ body{
             </a>
 
             <a
-                href="/university_timetable/admin_faculty_attendance.php"
+                href="/admin_faculty_attendance.php"
                 class="btn btn-primary btn-sm"
             >
                 <i class="bi bi-person-check me-1"></i>

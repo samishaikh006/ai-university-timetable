@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../config/database.php';
 
 function failRedirect($message) {
-    header('Location: /university_timetable/dashboard.php?page=division_classrooms&error=' . rawurlencode($message));
+    header('Location: /dashboard.php?page=division_classrooms&error=' . rawurlencode($message));
     exit;
 }
 
@@ -76,5 +76,5 @@ if (!mysqli_stmt_execute($stmt)) {
 
 mysqli_stmt_close($stmt);
 
-header('Location: /university_timetable/dashboard.php?page=division_classrooms&saved=1');
+header('Location: /dashboard.php?page=division_classrooms&saved=1');
 exit;

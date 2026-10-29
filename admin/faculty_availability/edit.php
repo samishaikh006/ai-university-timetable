@@ -116,7 +116,7 @@ No
 Update
 </button>
 
-<a href="/university_timetable/dashboard.php?page=faculty_availability"
+<a href="/dashboard.php?page=faculty_availability"
 class="btn btn-secondary">
 Cancel
 </a>

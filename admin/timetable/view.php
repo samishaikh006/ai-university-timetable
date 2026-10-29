@@ -4,7 +4,7 @@
  * VIEW GENERATED TIMETABLE
  * ============================================================
  * File:
- * /university_timetable/admin/timetable/view.php
+ * /admin/timetable/view.php
  *
  * Supports:
  * - One department + one semester
@@ -1379,7 +1379,7 @@ foreach ($timetable as $dayData) {
 
     <!-- FILTER -->
     <form method="GET"
-          action="/university_timetable/dashboard.php"
+          action="/dashboard.php"
           class="view-timetable-filter"
           id="viewTimetableForm">
 
@@ -2012,7 +2012,7 @@ async function saveTimetableEdit(){
  const isNew=document.getElementById('timetableEditModal').dataset.newEntry==='1';const fd=new FormData();fd.append('action',isNew?'add':'update');
  ['timetableId','departmentId','semesterId','divisionId','entryDay','entrySlot'].forEach(k=>{});
  fd.append('timetable_id',document.getElementById('editTimetableId').value);fd.append('department_id',document.getElementById('editDepartmentId').value);fd.append('semester_id',document.getElementById('editSemesterId').value);fd.append('division_id',document.getElementById('editDivisionId').value);fd.append('day',document.getElementById('editEntryDay').value);fd.append('lecture_slot',document.getElementById('editEntrySlot').value);fd.append('subject_id',document.getElementById('editSubject').value);fd.append('faculty_id',document.getElementById('editFaculty').value);const selectedType=document.getElementById('editType').value;fd.append('type',selectedType);const resourceType=selectedType==='Practical'?'laboratory':'classroom';const resourceId=selectedType==='Practical'?document.getElementById('editLab').value:document.getElementById('editClassroom').value;fd.append('resource_type',resourceType);fd.append('resource_id',resourceId);fd.append('classroom_id',document.getElementById('editClassroom').value);fd.append('lab_id',document.getElementById('editLab').value);
- try{const r=await fetch('/university_timetable/admin/timetable/save_timetable_edit.php',{method:'POST',body:fd,headers:{'X-Requested-With':'XMLHttpRequest'}});const text=await r.text();let j;try{j=JSON.parse(text)}catch(_){throw new Error('Server returned an invalid response. '+text.slice(0,180));}if(!j.success){showEditMessage(j.message||'Unable to save.',false);btn.disabled=false;return}showEditMessage(j.message||'Saved.',true);setTimeout(()=>window.location.reload(),450);}catch(e){showEditMessage(e.message||'Could not save the change. Please try again.',false);btn.disabled=false;}
+ try{const r=await fetch('/admin/timetable/save_timetable_edit.php',{method:'POST',body:fd,headers:{'X-Requested-With':'XMLHttpRequest'}});const text=await r.text();let j;try{j=JSON.parse(text)}catch(_){throw new Error('Server returned an invalid response. '+text.slice(0,180));}if(!j.success){showEditMessage(j.message||'Unable to save.',false);btn.disabled=false;return}showEditMessage(j.message||'Saved.',true);setTimeout(()=>window.location.reload(),450);}catch(e){showEditMessage(e.message||'Could not save the change. Please try again.',false);btn.disabled=false;}
 }
 function getTimetableExportRoot(){
     return document.querySelector('.semester-block');

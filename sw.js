@@ -45,11 +45,11 @@ self.addEventListener('push', function (event) {
 
         icon:
             data.icon ||
-            '/university_timetable/assets/img/icon-192.png',
+            '/assets/img/icon-192.png',
 
         badge:
             data.badge ||
-            '/university_timetable/assets/img/icon-192.png',
+            '/assets/img/icon-192.png',
 
         /*
          * Unique tag for each lecture reminder.
@@ -93,7 +93,7 @@ self.addEventListener('push', function (event) {
 
             url:
                 data.url ||
-                '/university_timetable/teacher_dashboard.php',
+                '/teacher_dashboard.php',
 
             timetable_id:
                 data.timetable_id || null,
@@ -135,7 +135,7 @@ self.addEventListener(
             event.notification.data &&
             event.notification.data.url
                 ? event.notification.data.url
-                : '/university_timetable/teacher_dashboard.php';
+                : '/teacher_dashboard.php';
 
         event.waitUntil(
 
@@ -154,7 +154,7 @@ self.addEventListener(
                         if (
                             'focus' in client &&
                             client.url.includes(
-                                '/university_timetable/'
+                                '/'
                             )
                         ) {
 
@@ -221,10 +221,10 @@ self.addEventListener(
                     body: body,
 
                     icon:
-                        '/university_timetable/assets/img/icon-192.png',
+                        '/assets/img/icon-192.png',
 
                     badge:
-                        '/university_timetable/assets/img/icon-192.png',
+                        '/assets/img/icon-192.png',
 
                     tag:
                         'test-timetable-notification',
@@ -241,7 +241,7 @@ self.addEventListener(
 
                     data: {
                         url:
-                            '/university_timetable/teacher_dashboard.php'
+                            '/teacher_dashboard.php'
                     }
                 }
             )

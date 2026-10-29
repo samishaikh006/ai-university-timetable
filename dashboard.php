@@ -442,7 +442,7 @@ case 'edit_subject_mapping':
 
 
             <a
-                href="/university_timetable/dashboard.php?page=generate_timetable"
+                href="/dashboard.php?page=generate_timetable"
                 class="hero-button"
             >
 
@@ -515,7 +515,7 @@ case 'edit_subject_mapping':
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=faculty"
+                    href="/dashboard.php?page=faculty"
                     class="stat-link"
                     title="Manage Faculty"
                 >
@@ -556,7 +556,7 @@ case 'edit_subject_mapping':
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=subjects"
+                    href="/dashboard.php?page=subjects"
                     class="stat-link"
                     title="Manage Subjects"
                 >
@@ -597,7 +597,7 @@ case 'edit_subject_mapping':
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=classrooms"
+                    href="/dashboard.php?page=classrooms"
                     class="stat-link"
                     title="Manage Classrooms"
                 >
@@ -638,7 +638,7 @@ case 'edit_subject_mapping':
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=laboratories"
+                    href="/dashboard.php?page=laboratories"
                     class="stat-link"
                     title="Manage Laboratories"
                 >
@@ -691,7 +691,7 @@ case 'edit_subject_mapping':
                     <!-- Faculty -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=faculty"
+                        href="/dashboard.php?page=faculty"
                         class="dashboard-action"
                     >
 
@@ -722,7 +722,7 @@ case 'edit_subject_mapping':
                     <!-- Subjects -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=subjects"
+                        href="/dashboard.php?page=subjects"
                         class="dashboard-action"
                     >
 
@@ -753,7 +753,7 @@ case 'edit_subject_mapping':
                     <!-- Classrooms -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=classrooms"
+                        href="/dashboard.php?page=classrooms"
                         class="dashboard-action"
                     >
 
@@ -784,7 +784,7 @@ case 'edit_subject_mapping':
                     <!-- Laboratories -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=laboratories"
+                        href="/dashboard.php?page=laboratories"
                         class="dashboard-action"
                     >
 
@@ -815,7 +815,7 @@ case 'edit_subject_mapping':
 
                     <!-- Fixed Room Assignments -->
                     <a
-                        href="/university_timetable/admin/fixed_classroom/division_classrooms.php"
+                        href="/admin/fixed_classroom/division_classrooms.php"
                         class="dashboard-action"
                     >
 
@@ -845,7 +845,7 @@ case 'edit_subject_mapping':
                     <!-- View Timetable -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=view_timetable"
+                        href="/dashboard.php?page=view_timetable"
                         class="dashboard-action"
                     >
 
@@ -876,7 +876,7 @@ case 'edit_subject_mapping':
                     <!-- Manual Timetable -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=manual_timetable"
+                        href="/dashboard.php?page=manual_timetable"
                         class="dashboard-action"
                     >
 
@@ -906,7 +906,7 @@ case 'edit_subject_mapping':
                     <!-- AI Generator -->
 
                     <a
-                        href="/university_timetable/dashboard.php?page=generate_timetable"
+                        href="/dashboard.php?page=generate_timetable"
                         class="dashboard-action ai-action"
                     >
 
@@ -1077,7 +1077,7 @@ case 'edit_subject_mapping':
 
 
                     <a
-                        href="/university_timetable/dashboard.php?page=manual_timetable"
+                        href="/dashboard.php?page=manual_timetable"
                         class="capability-item"
                         style="text-decoration:none;color:inherit;"
                     >

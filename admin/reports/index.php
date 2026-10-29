@@ -238,7 +238,7 @@ foreach ($labRows as $r) $maxLab = max($maxLab, (int)$r['usage_count']);
 
     <div class="report-nav">
         <?php foreach (['overview'=>'Overview','faculty'=>'Faculty Workload','subjects'=>'Subjects','rooms'=>'Classrooms','labs'=>'Laboratories','divisions'=>'Divisions','conflicts'=>'Conflict Report'] as $key=>$label): ?>
-            <a class="<?php echo $report === $key ? 'active' : ''; ?>" href="/university_timetable/dashboard.php?page=reports&amp;report=<?php echo urlencode($key); ?>"><?php echo htmlspecialchars($label); ?></a>
+            <a class="<?php echo $report === $key ? 'active' : ''; ?>" href="/dashboard.php?page=reports&amp;report=<?php echo urlencode($key); ?>"><?php echo htmlspecialchars($label); ?></a>
         <?php endforeach; ?>
     </div>
 

@@ -16,7 +16,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /university_timetable/dashboard.php?page=faculty_subjects');
+    header('Location: /dashboard.php?page=faculty_subjects');
     exit;
 }
 
@@ -402,7 +402,7 @@ try {
        ======================================================== */
 
     header(
-        'Location: /university_timetable/dashboard.php?page=add_faculty_subject'
+        'Location: /dashboard.php?page=add_faculty_subject'
         . '&faculty_id=' . $faculty_id
         . '&saved=1'
         . '&inserted=' . $inserted

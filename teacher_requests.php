@@ -22,7 +22,7 @@ function redirectSelf(string $message = '', string $type = 'success'): never
         $query['type'] = $type;
     }
 
-    $url = '/university_timetable/teacher_requests.php';
+    $url = '/teacher_requests.php';
 
     if ($query) {
         $url .= '?' . http_build_query($query);

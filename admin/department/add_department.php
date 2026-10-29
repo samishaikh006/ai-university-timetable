@@ -17,7 +17,7 @@ require_once __DIR__ . '/../../config/database.php';
         <div class="card-body">
 
             <form
-                action="/university_timetable/admin/department/save_department.php"
+                action="/admin/department/save_department.php"
                 method="POST"
             >
 
@@ -62,7 +62,7 @@ require_once __DIR__ . '/../../config/database.php';
 
 
                 <a
-                    href="/university_timetable/dashboard.php?page=departments"
+                    href="/dashboard.php?page=departments"
                     class="btn btn-secondary"
                 >
 
