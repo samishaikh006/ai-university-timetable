@@ -317,16 +317,62 @@ function conflictPreview(mysqli $conn, array $entry, string $newDay, int $newSlo
 }
 
 function callSaveEndpoint(array $payload): array {
-    $url = 'http://localhost/admin/timetable/save_timetable_edit.php';
+    // Prefer an explicitly configured public base URL (set APP_BASE_URL on Render).
+    $baseUrl = rtrim(trim((string)(getenv('APP_BASE_URL') ?: '')), '/');
+
+    if ($baseUrl === '') {
+        $https = (
+            (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+            || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+        );
+        $scheme = $https ? 'https' : 'http';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+
+        // Do not build a request URL from an absent Host header.
+        if ($host === '') {
+            return ['success' => false, 'message' => 'Application base URL is not configured. Set APP_BASE_URL.'];
+        }
+
+        $basePath = (
+            strtolower($host) === 'localhost'
+            || str_starts_with(strtolower($host), 'localhost:')
+            || str_starts_with(strtolower($host), '127.0.0.1')
+        ) ? '/university_timetable' : '';
+
+        $baseUrl = $scheme . '://' . $host . $basePath;
+    }
+
+    $url = $baseUrl . '/admin/timetable/save_timetable_edit.php';
+    $headers = [
+        'Content-Type: application/json',
+        'Accept: application/json'
+    ];
+
+    // Forward the current login session so the existing editor can authenticate
+    // the internal request using the same session.
+    $cookie = (string)($_SERVER['HTTP_COOKIE'] ?? '');
+    if ($cookie !== '') {
+        $headers[] = 'Cookie: ' . $cookie;
+    }
+
+    $body = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($body === false) {
+        return ['success' => false, 'message' => 'Could not encode timetable editor request.'];
+    }
 
     $ch = curl_init($url);
+    if ($ch === false) {
+        return ['success' => false, 'message' => 'Could not initialize timetable editor request.'];
+    }
+
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => $body,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 30
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_FOLLOWLOCATION => false
     ]);
 
     $response = curl_exec($ch);
@@ -335,12 +381,12 @@ function callSaveEndpoint(array $payload): array {
     curl_close($ch);
 
     if ($response === false || $error !== '') {
-        return ['success'=>false,'message'=>'Timetable editor connection failed: '.($error ?: 'Unknown error')];
+        return ['success' => false, 'message' => 'Timetable editor connection failed: ' . ($error ?: 'Unknown error')];
     }
 
-    $json = json_decode($response, true);
+    $json = json_decode((string)$response, true);
     if (!is_array($json)) {
-        return ['success'=>false,'message'=>'Timetable editor returned invalid JSON.'];
+        return ['success' => false, 'message' => 'Timetable editor returned invalid JSON (HTTP ' . $code . ').'];
     }
 
     if ($code >= 400) $json['success'] = false;
