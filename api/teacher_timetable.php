@@ -173,7 +173,10 @@ $sql = "
         c.room_no,
         c.room_name,
         l.lab_no,
-        l.lab_name
+        l.lab_name,
+        ls.status AS lecture_status,
+        ls.reason AS lecture_status_reason,
+        ls.marked_at AS lecture_status_marked_at
     FROM timetable t
     LEFT JOIN subjects s
         ON s.subject_id = t.subject_id
@@ -187,6 +190,9 @@ $sql = "
         ON c.room_id = t.classroom_id
     LEFT JOIN laboratories l
         ON l.lab_id = t.lab_id
+    LEFT JOIN lecture_status ls
+        ON ls.timetable_id = t.timetable_id
+       AND ls.lecture_date = ?
     WHERE t.faculty_id = ?
     ORDER BY
         FIELD(
@@ -211,7 +217,7 @@ if (!$stmt) {
     ]);
 }
 
-mysqli_stmt_bind_param($stmt, 'i', $facultyId);
+mysqli_stmt_bind_param($stmt, 'si', $todayDate, $facultyId);
 mysqli_stmt_execute($stmt);
 
 $result = mysqli_stmt_get_result($stmt);
@@ -268,6 +274,18 @@ if ($result) {
                 ? (int)$row['semester_number']
                 : null,
             'resource' => $resource,
+            'lecture_status' => $row['lecture_status'] !== null
+                ? (string)$row['lecture_status']
+                : null,
+            'status' => $row['lecture_status'] !== null
+                ? (string)$row['lecture_status']
+                : null,
+            'lecture_status_reason' => $row['lecture_status_reason'] !== null
+                ? (string)$row['lecture_status_reason']
+                : null,
+            'lecture_status_marked_at' => $row['lecture_status_marked_at'] !== null
+                ? (string)$row['lecture_status_marked_at']
+                : null,
         ];
     }
 }
