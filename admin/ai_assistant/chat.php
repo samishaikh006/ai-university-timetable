@@ -3781,11 +3781,15 @@ $input =
     $input;
 
 if ($syllabusContext !== '') {
-    if ($timetableInput !== null) {
-        $input .= "\n\nSELECTED SUBJECT SYLLABUS CONTEXT:\n" . $syllabusContext;
-    } else {
-        $input = "SELECTED SUBJECT SYLLABUS CONTEXT:\n" . $syllabusContext . "\n\nUSER QUESTION:\n" . $message;
-    }
+    // Treat the selected syllabus as authoritative reference material.
+    $systemInstruction .= "\n\nSELECTED SUBJECT SYLLABUS (AUTHORITATIVE SOURCE):\n"
+        . $syllabusContext
+        . "\n\nSYLLABUS ANSWERING RULES:\n"
+        . "- Answer syllabus questions using the selected subject syllabus above.\n"
+        . "- For explanations, notes, MCQs, exam questions, or revision, stay within the listed modules/topics.\n"
+        . "- You may explain listed topics using general knowledge, but never claim an unlisted topic is in this syllabus.\n"
+        . "- If a requested topic is not listed, say it was not found in the selected syllabus and ask whether the user wants a general explanation.\n"
+        . "- Do not ignore or replace this syllabus with another subject's syllabus.";
 }
 
 $models = array_values(array_unique(array_merge(
@@ -4032,5 +4036,7 @@ sendJson(200, [
     'message' => $outputText,
     'interaction_id' => $result['id'] ?? null,
     'model' => $usedModel,
-    'syllabus_used' => $syllabusContext !== ''
+    'syllabus_used' => $syllabusContext !== '',
+    'subject_id' => $subjectId,
+    'syllabus_context_chars' => strlen($syllabusContext)
 ]);

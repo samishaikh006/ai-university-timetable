@@ -375,7 +375,13 @@ async function sendMessage() {
             previousInteractionId = data.interaction_id;
         }
 
-        statusBox.textContent = 'Connected to Gemini.';
+        if (Number(document.getElementById('subjectSelect').value || 0) > 0) {
+            statusBox.textContent = data.syllabus_used
+                ? 'Connected. Selected syllabus context loaded (' + (data.syllabus_context_chars || 0) + ' characters).'
+                : 'Connected, but no syllabus topics were found for this subject. Check syllabus_units and syllabus_topics in the database.';
+        } else {
+            statusBox.textContent = 'Connected to Gemini. General Assistant mode.';
+        }
     } catch (error) {
         if (typingBubble && typingBubble.isConnected) typingBubble.remove();
         addBubble('Error: ' + (error.message || 'Request failed.'), 'ai');
@@ -387,6 +393,14 @@ async function sendMessage() {
 }
 
 sendBtn.addEventListener('click', sendMessage);
+
+// Start a fresh Gemini interaction when the selected subject changes.
+document.getElementById('subjectSelect').addEventListener('change', function() {
+    previousInteractionId = '';
+    statusBox.textContent = this.value === '0'
+        ? 'General Assistant selected. No syllabus context will be used.'
+        : 'Subject changed. New questions will use this subject syllabus if available.';
+});
 
 document.getElementById('newChatBtn').addEventListener('click', function() {
     previousInteractionId = '';
