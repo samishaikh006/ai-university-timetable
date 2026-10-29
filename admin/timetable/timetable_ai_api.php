@@ -1277,8 +1277,43 @@ if ($action === 'generate') {
         );
 
 
-    $url =
-        'http://localhost/admin/timetable/process_generate_ga_optimized.php';
+    /*
+     * Build the live/local application URL instead of hardcoding
+     * localhost. On Render, APP_BASE_URL can be set to the public
+     * service URL; otherwise use the current request host/proxy scheme.
+     */
+    $baseUrl = rtrim(
+        (string)(getenv('APP_BASE_URL') ?: ''),
+        '/'
+    );
+
+    if ($baseUrl === '') {
+        $forwardedProto = strtolower(
+            trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])
+        );
+
+        $isHttps = (
+            $forwardedProto === 'https' ||
+            (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        );
+
+        $scheme = $isHttps ? 'https' : 'http';
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+
+        if ($host === '') {
+            jsonOut(false, 'Unable to determine application host for GA generation.', [], 500);
+        }
+
+        $basePath = (
+            $host === 'localhost' ||
+            str_starts_with($host, 'localhost:')
+        ) ? '/university_timetable' : '';
+
+        $baseUrl = $scheme . '://' . $host . $basePath;
+    }
+
+    $url = $baseUrl .
+        '/admin/timetable/process_generate_ga_optimized.php';
 
 
     $ch =
@@ -1311,7 +1346,9 @@ if ($action === 'generate') {
 
             CURLOPT_HTTPHEADER =>
                 [
-                    'Content-Type: application/x-www-form-urlencoded'
+                    'Content-Type: application/x-www-form-urlencoded',
+                    // Preserve the signed-in user's session for the internal processor.
+                    'Cookie: ' . (string)($_SERVER['HTTP_COOKIE'] ?? '')
                 ]
         ]
     );
