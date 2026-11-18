@@ -23,6 +23,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (empty($_SESSION['timetable_rearrange_csrf'])) {
+    $_SESSION['timetable_rearrange_csrf'] = bin2hex(random_bytes(32));
+}
+
 // Show the latest GA generation warning once when the user opens View Timetable.
 $gaGenerationNotice = $_SESSION['ga_generation_notice'] ?? null;
 if (isset($_SESSION['ga_generation_notice'])) {
@@ -1582,17 +1586,28 @@ foreach ($timetable as $dayData) {
 
     <?php elseif (!empty($visibleDivisionNames)): ?>
 
+        <?php if (!empty($_GET['rearranged']) && $_GET['rearranged'] === '1'): ?>
+            <div class="alert alert-success mx-3 mb-3">
+                Timetable rearrangement saved. Blank periods were reduced where safe moves were possible.
+            </div>
+        <?php endif; ?>
+
         <div class="timetable-action-bar">
             <div>
                 <strong>Manage timetable</strong>
                 <span>Click <b>Edit</b> on any class to make a manual change.</span>
             </div>
             <div class="timetable-export-buttons">
+                <button type="button" class="export-btn" style="background:#eaf2ff;color:#174ea6;border:1px solid #c7dcff;" id="autoRearrangeBtn" onclick="autoRearrangeTimetable()">✨ Auto Rearrange</button>
+                <?php if (!empty($_GET['backup_id']) && ctype_digit((string)$_GET['backup_id'])): ?>
+                    <button type="button" class="export-btn" style="background:#fff4e5;color:#9a4d00;border:1px solid #ffd59b;" onclick="undoAutoRearrange(<?= (int)$_GET['backup_id'] ?>)">↶ Undo Rearrange</button>
+                <?php endif; ?>
                 <button type="button" class="export-btn export-png" onclick="exportTimetablePNG()"> PNG</button>
                 <button type="button" class="export-btn export-word" onclick="exportTimetableWord()"> Word</button>
                 <button type="button" class="export-btn export-excel" onclick="exportTimetableExcel()"> Excel</button>
             </div>
         </div>
+        <div id="autoRearrangeStatus" class="mx-3 mb-3" style="display:none;"></div>
 
         <div class="timetable-summary">
             <strong><?= e($selectedDepartmentLabel) ?></strong>
@@ -1964,6 +1979,90 @@ foreach ($timetable as $dayData) {
 </div>
 
 <script>
+const autoRearrangeContext = {
+    department_ids: <?= json_encode(array_values(array_map('intval', $departmentIds))) ?>,
+    semester_id: <?= json_encode($isAllSemesters ? 'all' : (string)$semesterId) ?>,
+    division_id: <?= (int)$divisionId ?>,
+    generation_period: <?= json_encode($generationPeriod) ?>,
+    selected_day: <?= json_encode($selectedDay) ?>,
+    csrf_token: <?= json_encode($_SESSION['timetable_rearrange_csrf']) ?>
+};
+
+async function autoRearrangeRequest(action, backupId = 0) {
+    const fd = new FormData();
+    fd.append('action', action);
+    fd.append('csrf_token', autoRearrangeContext.csrf_token);
+    fd.append('semester_id', autoRearrangeContext.semester_id);
+    fd.append('division_id', String(autoRearrangeContext.division_id));
+    fd.append('generation_period', autoRearrangeContext.generation_period);
+    fd.append('selected_day', autoRearrangeContext.selected_day);
+    autoRearrangeContext.department_ids.forEach(id => fd.append('department_ids[]', String(id)));
+    if (backupId > 0) fd.append('backup_id', String(backupId));
+
+    const response = await fetch('/admin/timetable/auto_rearrange_timetable.php', {
+        method: 'POST',
+        body: fd,
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch (_) { throw new Error('Server returned an invalid response: ' + raw.slice(0, 180)); }
+    if (!response.ok || !data.success) throw new Error(data.message || 'Auto rearrange failed.');
+    return data;
+}
+
+function showAutoRearrangeStatus(message, success = true) {
+    const el = document.getElementById('autoRearrangeStatus');
+    if (!el) return;
+    el.style.display = 'block';
+    el.className = 'mx-3 mb-3 alert ' + (success ? 'alert-info' : 'alert-danger');
+    el.textContent = message;
+}
+
+async function autoRearrangeTimetable() {
+    const btn = document.getElementById('autoRearrangeBtn');
+    if (!btn) return;
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Checking timetable...';
+    try {
+        const preview = await autoRearrangeRequest('preview');
+        if (!preview.moves) {
+            showAutoRearrangeStatus(preview.message || 'No safe rearrangement is needed. The timetable is already as compact as possible under the current constraints.');
+            return;
+        }
+        const details = `Auto Rearrange preview:\n\n${preview.moves} timetable row(s) will move.\n${preview.gaps_before} blank slot(s) before → ${preview.gaps_after} after.\n\nClasses stay on the same day. Practical blocks remain consecutive. Faculty, division, classroom and lab conflicts are checked.\n\nContinue and save this rearrangement?`;
+        if (!window.confirm(details)) return;
+
+        btn.textContent = 'Saving rearrangement...';
+        const applied = await autoRearrangeRequest('apply');
+        const url = new URL(window.location.href);
+        url.searchParams.set('rearranged', '1');
+        url.searchParams.set('backup_id', String(applied.backup_id));
+        window.location.href = url.toString();
+    } catch (error) {
+        showAutoRearrangeStatus(error.message || 'Could not rearrange the timetable.', false);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+    }
+}
+
+async function undoAutoRearrange(backupId) {
+    if (!window.confirm('Restore the timetable to the exact state before the last Auto Rearrange?')) return;
+    try {
+        const result = await autoRearrangeRequest('undo', backupId);
+        alert(result.message || 'Previous timetable restored.');
+        const url = new URL(window.location.href);
+        url.searchParams.delete('backup_id');
+        url.searchParams.delete('rearranged');
+        window.location.href = url.toString();
+    } catch (error) {
+        alert(error.message || 'Could not restore the previous timetable.');
+    }
+}
+
 const timetableEditOptions = {
  subjects: <?= json_encode($editSubjects, JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>,
  faculty: <?= json_encode($editFaculty, JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>,
