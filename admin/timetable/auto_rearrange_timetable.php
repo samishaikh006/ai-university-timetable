@@ -1,6 +1,6 @@
 <?php
 /**
- * Safe same-day timetable compaction.
+ * Safe weekly timetable compaction with cross-day moves.
  * - Keeps each class on its existing day.
  * - Keeps practical blocks as two consecutive rows.
  * - Does not change faculty, room, lab, subject or workload.
@@ -139,11 +139,14 @@ function rr_compute_plan(mysqli $db, array $post): array {
         if (!isset($selectedIds[$row['timetable_id']])) $reserve($occupancy, $row, (int)$row['lecture_slot']);
     }
 
-    // Build one scheduling unit per theory row or per two-row practical block.
+    // Build scheduling units: one theory row or a two-row practical block.
+    // In WEEK mode, units may move across Monday-Saturday. In DAY mode,
+    // they remain within the selected day because no other day is in scope.
     $byDivisionDay = [];
     foreach ($selectedRows as $row) $byDivisionDay[$row['division_id'] . '|' . $row['day']][] = $row;
-    $units = [];
-    $lockedIds = [];
+    $unitsByDivision = [];
+    $lockedRows = [];
+    $originalDayLoads = [];
     foreach ($byDivisionDay as $key => $rows) {
         usort($rows, static fn($a,$b) => $a['lecture_slot'] <=> $b['lecture_slot']);
         $used = [];
@@ -151,9 +154,12 @@ function rr_compute_plan(mysqli $db, array $post): array {
         for ($i = 0; $i < $n; $i++) {
             if (isset($used[$i])) continue;
             $row = $rows[$i];
+            $division = (int)$row['division_id'];
+            $day = (string)$row['day'];
             $isPractical = stripos((string)$row['type'], 'practical') !== false || stripos((string)$row['type'], 'lab') !== false;
             if (!$isPractical) {
-                $units[] = ['rows'=>[$row], 'day'=>$row['day'], 'division_id'=>$row['division_id'], 'old_slot'=>$row['lecture_slot'], 'duration'=>1, 'locked'=>false];
+                $unitsByDivision[$division][] = ['rows'=>[$row], 'old_day'=>$day, 'old_slot'=>$row['lecture_slot'], 'duration'=>1];
+                $originalDayLoads[$division][$day] = ($originalDayLoads[$division][$day] ?? 0) + 1;
                 continue;
             }
             $pairIndex = null;
@@ -170,76 +176,113 @@ function rr_compute_plan(mysqli $db, array $post): array {
                 }
             }
             if ($pairIndex === null) {
-                // Never move a malformed/incomplete practical block.
-                $lockedIds[$row['timetable_id']] = true;
+                // An incomplete practical is immutable; reserve its current slot.
+                $lockedRows[] = $row;
                 $reserve($occupancy, $row, $row['lecture_slot']);
+                $originalDayLoads[$division][$day] = ($originalDayLoads[$division][$day] ?? 0) + 1;
                 continue;
             }
             $used[$pairIndex] = true;
             $pair = $rows[$pairIndex];
-            $units[] = ['rows'=>[$row,$pair], 'day'=>$row['day'], 'division_id'=>$row['division_id'], 'old_slot'=>$row['lecture_slot'], 'duration'=>2, 'locked'=>false];
+            $unitsByDivision[$division][] = ['rows'=>[$row,$pair], 'old_day'=>$day, 'old_slot'=>$row['lecture_slot'], 'duration'=>2];
+            $originalDayLoads[$division][$day] = ($originalDayLoads[$division][$day] ?? 0) + 2;
         }
     }
 
-    // Keep incomplete practical rows fixed and reserve their slot. All complete units are moved only within their original day.
     $availability = rr_availability($db);
-    usort($units, static function($a,$b) {
-        $dayOrder = ['Monday'=>1,'Tuesday'=>2,'Wednesday'=>3,'Thursday'=>4,'Friday'=>5,'Saturday'=>6,'Sunday'=>7];
-        return (($dayOrder[$a['day']] ?? 99) <=> ($dayOrder[$b['day']] ?? 99))
-            ?: ($a['old_slot'] <=> $b['old_slot'])
-            ?: ($a['division_id'] <=> $b['division_id']);
-    });
-    $previousEnd = [];
+    $dayOrder = array_flip($days);
     $plan = [];
-    foreach ($units as $unit) {
-        $day = $unit['day'];
-        $division = (int)$unit['division_id'];
-        $prevKey = $division . '|' . $day;
-        $earliest = ($previousEnd[$prevKey] ?? 0) + 1;
-        $maxStart = $maxSlots - (int)$unit['duration'] + 1;
-        $row = $unit['rows'][0];
-        $chosen = null;
-        // First prefer a compact position at or before its old position; then allow later slots if necessary.
-        $candidateSlots = [];
-        for ($s = $earliest; $s <= min($maxStart, (int)$unit['old_slot']); $s++) $candidateSlots[] = $s;
-        for ($s = max($earliest, (int)$unit['old_slot'] + 1); $s <= $maxStart; $s++) $candidateSlots[] = $s;
-        foreach ($candidateSlots as $candidateStart) {
-            $legal = true;
-            for ($offset = 0; $offset < (int)$unit['duration']; $offset++) {
-                $slot = $candidateStart + $offset;
-                $cell = $occupancy[$day][$slot] ?? [];
-                if (!empty($cell['division'][$division])
-                    || (!empty($cell['faculty'][(int)$row['faculty_id']]))
-                    || ((int)$row['classroom_id'] > 0 && !empty($cell['room'][(int)$row['classroom_id']]))
-                    || ((int)$row['lab_id'] > 0 && !empty($cell['lab'][(int)$row['lab_id']]))) {
-                    $legal = false; break;
-                }
-                $availabilityKey = (int)$row['faculty_id'] . '|' . strtolower($day) . '|' . $slot;
-                if (isset($availability[$availabilityKey]) && $availability[$availabilityKey] === false) {
-                    $legal = false; break;
+    $divisionIdsSorted = array_keys($unitsByDivision);
+    sort($divisionIdsSorted, SORT_NUMERIC);
+
+    // A day score preserves the original daily workload distribution where possible,
+    // while strongly preferring fewer internal gaps. This avoids dumping every class
+    // onto Monday just because that day is checked first.
+    foreach ($divisionIdsSorted as $division) {
+        $units = $unitsByDivision[$division];
+        usort($units, static function($a,$b) use ($dayOrder) {
+            return (($dayOrder[$a['old_day']] ?? 99) <=> ($dayOrder[$b['old_day']] ?? 99))
+                ?: ($a['old_slot'] <=> $b['old_slot']);
+        });
+        $divisionDaySlots = [];
+        foreach ($lockedRows as $locked) {
+            if ((int)$locked['division_id'] === (int)$division) {
+                $divisionDaySlots[$locked['day']][(int)$locked['lecture_slot']] = true;
+            }
+        }
+        $targetLoads = $originalDayLoads[$division] ?? [];
+
+        foreach ($units as $unit) {
+            $row = $unit['rows'][0];
+            $duration = (int)$unit['duration'];
+            $maxStart = $maxSlots - $duration + 1;
+            $candidates = [];
+            $currentGapCount = static function(array $slots): int {
+                if (!$slots) return 0;
+                $nums = array_keys($slots); $min = min($nums); $max = max($nums); $g = 0;
+                for ($n = $min; $n <= $max; $n++) if (!isset($slots[$n])) $g++;
+                return $g;
+            };
+            foreach ($days as $candidateDay) {
+                for ($candidateStart = 1; $candidateStart <= $maxStart; $candidateStart++) {
+                    $legal = true;
+                    for ($offset = 0; $offset < $duration; $offset++) {
+                        $slot = $candidateStart + $offset;
+                        $cell = $occupancy[$candidateDay][$slot] ?? [];
+                        if (!empty($cell['division'][$division])
+                            || (!empty($cell['faculty'][(int)$row['faculty_id']]))
+                            || ((int)$row['classroom_id'] > 0 && !empty($cell['room'][(int)$row['classroom_id']]))
+                            || ((int)$row['lab_id'] > 0 && !empty($cell['lab'][(int)$row['lab_id']]))) {
+                            $legal = false; break;
+                        }
+                        $availabilityKey = (int)$row['faculty_id'] . '|' . strtolower($candidateDay) . '|' . $slot;
+                        if (isset($availability[$availabilityKey]) && $availability[$availabilityKey] === false) {
+                            $legal = false; break;
+                        }
+                    }
+                    if (!$legal) continue;
+
+                    $beforeSlots = $divisionDaySlots[$candidateDay] ?? [];
+                    $beforeGaps = $currentGapCount($beforeSlots);
+                    $afterSlots = $beforeSlots;
+                    for ($offset = 0; $offset < $duration; $offset++) $afterSlots[$candidateStart + $offset] = true;
+                    $gapDelta = $currentGapCount($afterSlots) - $beforeGaps;
+                    $newLoad = count($afterSlots);
+                    $targetLoad = (int)($targetLoads[$candidateDay] ?? 0);
+                    $loadDeviation = abs($newLoad - $targetLoad);
+                    $sameDayPenalty = ($candidateDay === $unit['old_day']) ? 0 : 3;
+                    // Lower is better: avoid gaps first, preserve day load next,
+                    // then prefer the original day and earlier periods.
+                    $score = ($gapDelta * 100000)
+                        + ($loadDeviation * 100)
+                        + $sameDayPenalty
+                        + ($candidateStart * 0.01)
+                        + (($dayOrder[$candidateDay] ?? 0) * 0.001);
+                    $candidates[] = ['score'=>$score, 'day'=>$candidateDay, 'slot'=>$candidateStart];
                 }
             }
-            if ($legal) { $chosen = $candidateStart; break; }
+            if (!$candidates) {
+                throw new RuntimeException('Could not find a conflict-free weekly arrangement for division ' . $division . '. No changes were saved. Check faculty availability, rooms, labs and the weekly workload.');
+            }
+            usort($candidates, static fn($a,$b) => $a['score'] <=> $b['score']);
+            $chosen = $candidates[0];
+            $targetDay = $chosen['day'];
+            $targetStart = (int)$chosen['slot'];
+            foreach ($unit['rows'] as $offset => $unitRow) {
+                $targetSlot = $targetStart + $offset;
+                $plan[$unitRow['timetable_id']] = ['day'=>$targetDay, 'lecture_slot'=>$targetSlot];
+                $reserve($occupancy, $unitRow, $targetSlot);
+                $divisionDaySlots[$targetDay][$targetSlot] = true;
+            }
         }
-        if ($chosen === null) {
-            throw new RuntimeException('Could not find a conflict-free arrangement for ' . count($selectedRows) . ' selected timetable row(s). No changes were saved. Try rearranging one division at a time or check resource availability.');
-        }
-        foreach ($unit['rows'] as $offset => $unitRow) {
-            $targetSlot = $chosen + $offset;
-            $plan[$unitRow['timetable_id']] = ['day'=>$day, 'lecture_slot'=>$targetSlot];
-            $reserve($occupancy, $unitRow, $targetSlot);
-        }
-        $previousEnd[$prevKey] = $chosen + (int)$unit['duration'] - 1;
     }
 
-    // Any incomplete practical row remains exactly where it was.
-    foreach ($selectedRows as $row) {
-        if (isset($lockedIds[$row['timetable_id']])) {
-            $plan[$row['timetable_id']] = ['day'=>$row['day'], 'lecture_slot'=>$row['lecture_slot']];
-        }
+    // Keep malformed/incomplete practical rows exactly where they are.
+    foreach ($lockedRows as $row) {
+        $plan[$row['timetable_id']] = ['day'=>$row['day'], 'lecture_slot'=>$row['lecture_slot']];
     }
     if (count($plan) !== count($selectedRows)) {
-        throw new RuntimeException('Some timetable rows could not be included safely in the rearrangement. No changes were saved.');
+        throw new RuntimeException('Some timetable rows could not be included safely in the weekly rearrangement. No changes were saved.');
     }
 
     $beforeOcc = [];
@@ -335,7 +378,7 @@ if ($action === 'undo') {
 try {
     $result = rr_compute_plan($conn, $_POST);
     if ($action === 'preview') {
-        rr_json(true, $result['moves'] ? 'A safe compact arrangement is available.' : 'No safe rearrangement is needed.', [
+        rr_json(true, $result['moves'] ? 'A safe weekly compact arrangement is available.' : 'No safe rearrangement is needed.', [
             'moves'=>$result['moves'], 'gaps_before'=>$result['gaps_before'], 'gaps_after'=>$result['gaps_after']
         ]);
     }
@@ -382,7 +425,7 @@ try {
         }
         mysqli_stmt_close($update);
         mysqli_commit($conn);
-        rr_json(true, 'Timetable rearranged successfully. You can use Undo to restore the previous arrangement.', [
+        rr_json(true, 'Timetable rearranged across the working week. You can use Undo to restore the previous arrangement.', [
             'backup_id'=>$backupId, 'moves'=>$result['moves'],
             'gaps_before'=>$result['gaps_before'], 'gaps_after'=>$result['gaps_after']
         ]);

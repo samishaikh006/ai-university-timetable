@@ -1588,7 +1588,7 @@ foreach ($timetable as $dayData) {
 
         <?php if (!empty($_GET['rearranged']) && $_GET['rearranged'] === '1'): ?>
             <div class="alert alert-success mx-3 mb-3">
-                Timetable rearrangement saved. Blank periods were reduced where safe moves were possible.
+                Timetable rearrangement saved. In week view, classes may have moved across working days to reduce blank periods.
             </div>
         <?php endif; ?>
 
@@ -2032,7 +2032,7 @@ async function autoRearrangeTimetable() {
             showAutoRearrangeStatus(preview.message || 'No safe rearrangement is needed. The timetable is already as compact as possible under the current constraints.');
             return;
         }
-        const details = `Auto Rearrange preview:\n\n${preview.moves} timetable row(s) will move.\n${preview.gaps_before} blank slot(s) before → ${preview.gaps_after} after.\n\nClasses stay on the same day. Practical blocks remain consecutive. Faculty, division, classroom and lab conflicts are checked.\n\nContinue and save this rearrangement?`;
+        const details = `Auto Rearrange preview:\n\n${preview.moves} timetable row(s) will move.\n${preview.gaps_before} blank slot(s) before → ${preview.gaps_after} after.\n\nIn week view, classes may move between Monday-Saturday to reduce gaps. Practical blocks remain consecutive. Faculty, division, classroom and lab conflicts are checked. Day view stays within the selected day.\n\nContinue and save this rearrangement?`;
         if (!window.confirm(details)) return;
 
         btn.textContent = 'Saving rearrangement...';
