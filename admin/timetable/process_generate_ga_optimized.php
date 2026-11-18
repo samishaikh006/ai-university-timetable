@@ -276,6 +276,13 @@ if (!in_array($schedulingStrategy, ['fixed_ai', 'ai_only'], true)) {
  */
 $respectFacultyAvailability = ($schedulingStrategy === 'fixed_ai');
 
+/* Timetable layout preference: compact mode performs additional safe
+ * relocation passes to reduce avoidable gaps without relaxing hard rules. */
+$compactnessMode = strtolower(trim((string)($_POST['compactness_mode'] ?? 'compact')));
+if (!in_array($compactnessMode, ['compact', 'balanced'], true)) {
+    $compactnessMode = 'compact';
+}
+
 $generationPeriod =
     $_POST['generation_period'] ?? 'week';
 
@@ -3752,7 +3759,10 @@ try {
         };
 
         $currentScore = $compactnessScore($finalPlan);
-        $repairPasses = 2;
+        // Compact mode searches harder for legal moves that close internal
+        // gaps. Balanced mode retains a lighter repair pass. Neither mode
+        // bypasses geneHasConflict() or changes required session workloads.
+        $repairPasses = ($compactnessMode === 'compact') ? 4 : 1;
         for ($pass = 0; $pass < $repairPasses; $pass++) {
             $improved = false;
             $indexesToRepair = array_keys($finalPlan);

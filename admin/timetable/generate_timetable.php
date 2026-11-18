@@ -499,7 +499,45 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
 
 
         <!-- =====================================================
-             6. GA SETTINGS
+             6. TIMETABLE LAYOUT
+        ====================================================== -->
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">6. Timetable Layout</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="border rounded-3 p-3 w-100 h-100" style="cursor:pointer;">
+                            <input type="radio" name="compactness_mode" value="compact" checked class="form-check-input">
+                            <span class="ms-2 fw-bold">📚 Compact Timetable (Recommended)</span>
+                            <div class="small text-muted ms-4 mt-2">
+                                Prefer consecutive lectures and minimize avoidable blank periods between classes.
+                                All faculty, classroom, laboratory, practical-continuity and lunch-break rules remain enforced.
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="border rounded-3 p-3 w-100 h-100" style="cursor:pointer;">
+                            <input type="radio" name="compactness_mode" value="balanced" class="form-check-input">
+                            <span class="ms-2 fw-bold">⚖️ Balanced Timetable</span>
+                            <div class="small text-muted ms-4 mt-2">
+                                Use the existing balanced placement behavior with fewer compactness-repair passes.
+                                Some gaps may remain when resource constraints require them.
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0">
+                    <strong>Note:</strong> Compact mode minimizes internal gaps where a conflict-free arrangement exists.
+                    It cannot guarantee a completely filled timetable if faculty, room, lab or workload constraints prevent it.
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             7. GA SETTINGS
         ====================================================== -->
 
         <div class="card border-0 shadow-sm mb-4">
@@ -507,7 +545,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
             <div class="card-header bg-white">
 
                 <h4 class="mb-0">
-                    5. Genetic Algorithm Settings
+                    7. Genetic Algorithm Settings
                 </h4>
 
             </div>
