@@ -19,6 +19,16 @@
 
 require_once __DIR__ . '/../../config/database.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Show the latest GA generation warning once when the user opens View Timetable.
+$gaGenerationNotice = $_SESSION['ga_generation_notice'] ?? null;
+if (isset($_SESSION['ga_generation_notice'])) {
+    unset($_SESSION['ga_generation_notice']);
+}
+
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
@@ -1540,6 +1550,21 @@ foreach ($timetable as $dayData) {
 
         </div>
     </form>
+
+    <?php if (is_array($gaGenerationNotice) && !empty($gaGenerationNotice['unmapped_faculty_subjects'])): ?>
+        <div class="ga-generation-warning" role="alert" style="margin:0 28px 18px;padding:16px 18px;border:1px solid #f0d28a;border-radius:14px;background:#fff8e8;color:#744b00;">
+            <strong>⚠️ Timetable generated with subject warnings</strong>
+            <p style="margin:7px 0 8px;">
+                <?= (int)count($gaGenerationNotice['unmapped_faculty_subjects']) ?> subject(s) were skipped because no eligible faculty was mapped.
+                Other eligible subjects were generated and saved. No random faculty was assigned.
+            </p>
+            <ul style="margin:0;padding-left:22px;">
+                <?php foreach ($gaGenerationNotice['unmapped_faculty_subjects'] as $missingFacultySubject): ?>
+                    <li><?= e($missingFacultySubject['subject_name'] ?? 'Unknown subject') ?> (<?= e($missingFacultySubject['division_name'] ?? 'Unknown division') ?>)</li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
 
     <?php if (empty($departmentIds)): ?>
 

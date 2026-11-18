@@ -1062,6 +1062,7 @@ mysqli_query($conn, "CREATE TABLE IF NOT EXISTS subject_division_status (
 $sessions = [];
 
 $configurationErrors = [];
+$unmappedFacultySubjects = []; // Active subjects intentionally skipped when no eligible faculty is mapped.
 
 
 foreach ($divisions as $division) {
@@ -1246,9 +1247,20 @@ foreach ($divisions as $division) {
 
         if (!$facultyIds) {
 
-            $configurationErrors[] =
-                'No eligible faculty is mapped for '
-                . $subject['subject_name'] . ' (' . $division['division_name'] . ').';
+            // Missing faculty mapping is a non-fatal warning. Do not invent or
+            // assign a random faculty member; skip only this subject/division
+            // and continue building sessions for all other eligible subjects.
+            $missingFacultyMessage =
+                'Skipped ' . $subject['subject_name'] . ' (' . $division['division_name']
+                . ') because no eligible faculty is mapped.';
+
+            $warnings[] = $missingFacultyMessage;
+            $unmappedFacultySubjects[] = [
+                'subject_name' => (string)$subject['subject_name'],
+                'division_name' => (string)$division['division_name'],
+                'subject_id' => $subjectId,
+                'division_id' => $divisionId,
+            ];
 
             continue;
 
@@ -3855,6 +3867,14 @@ mysqli_stmt_close(
         $conn
     );
 
+    // Carry the skipped-subject warning to View Timetable as a one-time notice.
+    $_SESSION['ga_generation_notice'] = [
+        'generated_at' => date('Y-m-d H:i:s'),
+        'saved_rows' => (int)$saved,
+        'unmapped_faculty_subjects' => $unmappedFacultySubjects,
+        'unscheduled_count' => count($unscheduled),
+    ];
+
 } catch (
     Exception $e
 ) {
@@ -4545,6 +4565,21 @@ $departmentLabel =
 
             </div>
 
+
+            <?php if (!empty($unmappedFacultySubjects)): ?>
+                <div class="alert alert-warning" role="alert">
+                    <b>⚠️ Some subjects were skipped because faculty mapping is missing</b>
+                    <p class="mb-2 mt-2">
+                        The timetable was generated for the remaining eligible subjects.
+                        No random faculty was assigned to these subjects.
+                    </p>
+                    <ul class="mb-0">
+                        <?php foreach ($unmappedFacultySubjects as $missingFacultySubject): ?>
+                            <li><?= h($missingFacultySubject['subject_name']) ?> (<?= h($missingFacultySubject['division_name']) ?>)</li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
 
             <!-- =================================================
                  WARNINGS
