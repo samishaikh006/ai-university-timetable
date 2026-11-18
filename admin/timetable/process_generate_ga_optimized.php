@@ -3859,6 +3859,118 @@ try {
         }
     }
 
+    /*
+     * CONFLICT-CHAIN REPAIR FOR REMAINING SESSIONS
+     * If an unplaced session cannot fit because one or two already placed
+     * sessions occupy its only legal slot(s), try moving those blockers to
+     * other legal candidates. Every move is checked against all hard rules.
+     * This is deliberately bounded so generation time remains predictable.
+     */
+    if (is_array($finalPlan) && $finalPlan) {
+        $remainingForChainRepair = array_values(array_diff($allSessionIndexes, array_keys($finalPlan)));
+        usort($remainingForChainRepair, function ($a, $b) use ($candidateLists, $sessions) {
+            $countA = count($candidateLists[$a] ?? []);
+            $countB = count($candidateLists[$b] ?? []);
+            if ($countA !== $countB) return $countA <=> $countB;
+            return ((int)($sessions[$b]['duration'] ?? 1) <=> (int)($sessions[$a]['duration'] ?? 1));
+        });
+
+        foreach ($remainingForChainRepair as $missingIndex) {
+            $missingSession = $sessions[$missingIndex];
+            $candidateOrder = $candidateLists[$missingIndex] ?? [];
+            usort($candidateOrder, function ($a, $b) {
+                return ((int)$a['slot'] <=> (int)$b['slot'])
+                    ?: strcmp((string)$a['day'], (string)$b['day']);
+            });
+            $candidateOrder = array_slice($candidateOrder, 0, 500);
+            $placedSuccessfully = false;
+
+            foreach ($candidateOrder as $candidateGene) {
+                // If the candidate violates a fixed rule, availability, or
+                // timetable boundary without considering current placements,
+                // moving other sessions cannot make it legal.
+                if (geneHasConflict(
+                    $candidateGene, $missingSession, [], $fixedSchedule, $availability,
+                    $lecturesPerDay, $startMinutes, $lectureDuration,
+                    $lunchStartMinutes, $lunchEndMinutes
+                )) {
+                    continue;
+                }
+
+                $blockers = [];
+                foreach ($finalPlan as $placedIndex => $placedGene) {
+                    if (geneHasConflict(
+                        $candidateGene, $missingSession, [$placedGene], $fixedSchedule, $availability,
+                        $lecturesPerDay, $startMinutes, $lectureDuration,
+                        $lunchStartMinutes, $lunchEndMinutes
+                    )) {
+                        $blockers[] = $placedIndex;
+                        if (count($blockers) > 2) break;
+                    }
+                }
+
+                if (!$blockers) {
+                    $finalPlan[$missingIndex] = $candidateGene;
+                    $placedSuccessfully = true;
+                    break;
+                }
+                if (count($blockers) > 2) continue;
+
+                $basePlan = $finalPlan;
+                foreach ($blockers as $blockerIndex) unset($basePlan[$blockerIndex]);
+                if (geneHasConflict(
+                    $candidateGene, $missingSession, array_values($basePlan), $fixedSchedule, $availability,
+                    $lecturesPerDay, $startMinutes, $lectureDuration,
+                    $lunchStartMinutes, $lunchEndMinutes
+                )) {
+                    continue;
+                }
+
+                // Try to relocate each blocker while preserving the new session.
+                $relocatedPlan = $basePlan;
+                $relocationSucceeded = true;
+                foreach ($blockers as $blockerIndex) {
+                    $blockerSession = $sessions[$blockerIndex];
+                    $alternatives = $candidateLists[$blockerIndex] ?? [];
+                    usort($alternatives, function ($a, $b) use ($candidateGene) {
+                        $aDistance = abs((int)$a['slot'] - (int)$candidateGene['slot']);
+                        $bDistance = abs((int)$b['slot'] - (int)$candidateGene['slot']);
+                        return ($aDistance <=> $bDistance)
+                            ?: strcmp((string)$a['day'], (string)$b['day']);
+                    });
+                    $moved = false;
+                    foreach (array_slice($alternatives, 0, 250) as $alternativeGene) {
+                        if (geneHasConflict(
+                            $alternativeGene, $blockerSession,
+                            array_merge(array_values($relocatedPlan), [$candidateGene]),
+                            $fixedSchedule, $availability, $lecturesPerDay, $startMinutes,
+                            $lectureDuration, $lunchStartMinutes, $lunchEndMinutes
+                        )) {
+                            continue;
+                        }
+                        $relocatedPlan[$blockerIndex] = $alternativeGene;
+                        $moved = true;
+                        break;
+                    }
+                    if (!$moved) {
+                        $relocationSucceeded = false;
+                        break;
+                    }
+                }
+
+                if ($relocationSucceeded) {
+                    $relocatedPlan[$missingIndex] = $candidateGene;
+                    $finalPlan = $relocatedPlan;
+                    $placedSuccessfully = true;
+                    break;
+                }
+            }
+
+            // A failed chain attempt leaves the previous safe plan untouched.
+            if (!$placedSuccessfully) continue;
+        }
+    }
+
     if (!$finalPlan) {
         throw new Exception(
             'No session could be safely placed. No timetable was saved and the previous timetable has been preserved.'
