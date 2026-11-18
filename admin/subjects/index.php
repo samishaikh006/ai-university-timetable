@@ -3,6 +3,54 @@
 // This page is included by dashboard.php; $conn is provided by the dashboard.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
+/* =====================================================
+   DIVISION-WISE SUBJECT ACTIVE / INACTIVE STATUS
+   Missing rows default to Active. This matches the GA engine.
+===================================================== */
+mysqli_query($conn, "CREATE TABLE IF NOT EXISTS subject_division_status (
+    subject_id INT NOT NULL,
+    division_id INT NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (subject_id, division_id),
+    INDEX idx_sds_division (division_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+$subjectStatusMessage = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && ($_POST['subject_status_action'] ?? '') === 'toggle') {
+
+    $statusSubjectId = (int)($_POST['subject_id'] ?? 0);
+    $statusDivisionId = (int)($_POST['division_id'] ?? 0);
+    $newActiveStatus = (int)($_POST['new_status'] ?? -1);
+
+    if ($statusSubjectId > 0 && $statusDivisionId > 0
+        && in_array($newActiveStatus, [0, 1], true)) {
+
+        $statusStmt = mysqli_prepare(
+            $conn,
+            "INSERT INTO subject_division_status (subject_id, division_id, is_active)
+             VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE is_active = VALUES(is_active)"
+        );
+        mysqli_stmt_bind_param(
+            $statusStmt,
+            'iii',
+            $statusSubjectId,
+            $statusDivisionId,
+            $newActiveStatus
+        );
+        mysqli_stmt_execute($statusStmt);
+        mysqli_stmt_close($statusStmt);
+
+        $subjectStatusMessage = $newActiveStatus === 1
+            ? 'Subject activated for this division.'
+            : 'Subject deactivated for this division.';
+    } else {
+        $subjectStatusMessage = 'Invalid subject status request.';
+    }
+}
+
 $sql = "
     SELECT
         s.subject_id,
@@ -17,6 +65,7 @@ $sql = "
         sds.practical_hours AS division_practical_hours,
         sds.practical_lab_mode,
         sds.fixed_lab_id,
+        COALESCE(sdst.is_active, 1) AS division_subject_active,
         dv.division_id AS mapped_division_id,
         dv.division_name,
         dv.year_level,
@@ -44,6 +93,9 @@ $sql = "
     LEFT JOIN subject_division_settings sds
         ON sds.subject_id = s.subject_id
        AND sds.division_id = dv.division_id
+    LEFT JOIN subject_division_status sdst
+        ON sdst.subject_id = s.subject_id
+       AND sdst.division_id = dv.division_id
     GROUP BY s.subject_id, dv.division_id, dv.division_name, dv.year_level,
              dv.course_type, dv.semester_id, s.subject_code, s.subject_name,
              s.credits, s.lectures_per_week, s.practical_hours,
@@ -91,6 +143,13 @@ natcasesort($departmentOptions);
         </div>
         <a href="/dashboard.php?page=add_subject" class="btn btn-primary">Add Subject</a>
     </div>
+
+    <?php if ($subjectStatusMessage !== ''): ?>
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <?= htmlspecialchars($subjectStatusMessage, ENT_QUOTES, 'UTF-8') ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <?php endif; ?>
 
     <div class="card shadow-sm mb-3">
         <div class="card-body">
@@ -151,7 +210,7 @@ natcasesort($departmentOptions);
                     <tr>
                         <th>ID</th><th>Code</th><th>Subject</th><th>Course / Division</th>
                         <th>Department</th><th>Semester</th><th>Mapped Faculty</th>
-                        <th>Mapping Status</th><th>Credits</th>
+                        <th>Mapping Status</th><th>Subject Status</th><th>Credits</th>
                         <th>Theory Mode</th><th>Lectures / Week</th>
                         <th>Practical Mode</th><th>Practical Hours</th>
                         <th>Lab Allocation</th><th>Action</th>
@@ -164,6 +223,7 @@ natcasesort($departmentOptions);
                     $departmentText = (string)($row['department_names'] ?? '');
                     $facultyText = trim((string)($row['mapped_faculty_names'] ?? ''));
                     $mapped = (int)$row['mapped_faculty_count'] > 0;
+                    $subjectIsActive = (int)($row['division_subject_active'] ?? 1) === 1;
                     $theoryMode = strtolower(trim((string)($row['theory_mode'] ?? 'automatic')));
                     if (!in_array($theoryMode, ['fixed', 'automatic'], true)) $theoryMode = 'automatic';
                     $theoryCount = $row['theory_lectures_per_week'];
@@ -212,6 +272,22 @@ natcasesort($departmentOptions);
                         <td><?= htmlspecialchars((string)($row['semester_id'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= $facultyText !== '' ? htmlspecialchars($facultyText, ENT_QUOTES, 'UTF-8') : '<span class="text-muted">No faculty mapped</span>' ?></td>
                         <td><?= $mapped ? '<span class="badge bg-success">Mapped</span>' : '<span class="badge bg-danger">Missing mapping</span>' ?></td>
+                        <td class="text-nowrap">
+                            <span class="badge <?= $subjectIsActive ? 'bg-success' : 'bg-secondary' ?>">
+                                <?= $subjectIsActive ? 'Active' : 'Inactive' ?>
+                            </span>
+                            <form method="post" class="d-inline">
+                                <input type="hidden" name="subject_status_action" value="toggle">
+                                <input type="hidden" name="subject_id" value="<?= (int)$row['subject_id'] ?>">
+                                <input type="hidden" name="division_id" value="<?= (int)$row['mapped_division_id'] ?>">
+                                <input type="hidden" name="new_status" value="<?= $subjectIsActive ? 0 : 1 ?>">
+                                <button type="submit"
+                                    class="btn btn-sm <?= $subjectIsActive ? 'btn-outline-danger' : 'btn-outline-success' ?> ms-1"
+                                    onclick="return confirm('<?= $subjectIsActive ? 'Deactivate' : 'Activate' ?> this subject for this division?')">
+                                    <?= $subjectIsActive ? 'Set Inactive' : 'Set Active' ?>
+                                </button>
+                            </form>
+                        </td>
                         <td><?= htmlspecialchars((string)($row['credits'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
                         <td><span class="badge <?= $theoryMode === 'fixed' ? 'bg-primary' : 'bg-info text-dark' ?>"><?= $theoryMode === 'fixed' ? 'Fixed' : 'Automatic / AI' ?></span></td>
                         <td><?= htmlspecialchars($theoryDisplay, ENT_QUOTES, 'UTF-8') ?></td>
@@ -228,7 +304,7 @@ natcasesort($departmentOptions);
                     </tr>
                 <?php endforeach; ?>
                 <?php if (!$subjects): ?>
-                    <tr><td colspan="15" class="text-center text-muted py-4">No subject/course mappings found.</td></tr>
+                    <tr><td colspan="16" class="text-center text-muted py-4">No subject/course mappings found.</td></tr>
                 <?php endif; ?>
                 </tbody>
             </table>
