@@ -1246,9 +1246,12 @@ foreach ($divisions as $division) {
 
         if (!$facultyIds) {
 
-            $configurationErrors[] =
-                'No eligible faculty is mapped for '
-                . $subject['subject_name'] . ' (' . $division['division_name'] . ').';
+            // Do not stop the entire generation for an unmapped subject.
+            // Skip only this subject/division and show it in the result warnings.
+            $warnings[] =
+                'Skipped ' . $subject['subject_name'] . ' ('
+                . $division['division_name']
+                . ') because no eligible faculty is mapped.';
 
             continue;
 
