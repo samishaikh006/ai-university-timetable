@@ -24,41 +24,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-
 function stopGeneration(string $message): void
 {
-    http_response_code(400);
-    header('Content-Type: text/html; charset=UTF-8');
-
-    echo '<!DOCTYPE html>
-    <html>
-    <head>
-        <title>Timetable Generation Error</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                padding: 40px;
-                background: #f5f5f5;
-            }
-            .error {
-                background: white;
-                border-left: 5px solid red;
-                padding: 25px;
-                border-radius: 8px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="error">
-            <h2>Timetable Generation Failed</h2>
-            <p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>
-        </div>
-    </body>
-    </html>';
-
+    global $appBaseUrl;
+    $_SESSION['ga_error'] = $message;
+    header('Location: ' . $appBaseUrl . '/dashboard.php?page=generate_timetable');
     exit;
 }
-
 
 function cleanInt($value): int
 {
@@ -152,34 +124,55 @@ if (!in_array($generationPeriod, ['week', 'day'], true)) {
 if (!$departmentIds) stopGeneration('Please select at least one department.');
 if ($academicYear === '') stopGeneration('Please enter the academic year.');
 
-/* Resolve Odd / Even / All semester groups into actual semester IDs. */
+/* Resolve Odd / Even / All semester groups into actual semester IDs.
+ * IMPORTANT: semesters.academic_year stores the academic level (FY/SY/TY)
+ * in this database, not the session year (e.g. 2026-2027). Therefore the
+ * semester lookup must not filter this column using the form's academic year.
+ */
 $semesterIds = [];
 if (in_array($semesterGroup, ['odd', 'even', 'all'], true)) {
-    $semesterNumbers = ($semesterGroup === 'odd') ? [1,3,5]
-        : (($semesterGroup === 'even') ? [2,4,6] : [1,2,3,4,5,6]);
+    $semesterNumbers = ($semesterGroup === 'odd') ? [1, 3, 5]
+        : (($semesterGroup === 'even') ? [2, 4, 6] : [1, 2, 3, 4, 5, 6]);
+
     $deptMarks = implode(',', array_fill(0, count($departmentIds), '?'));
     $semMarks = implode(',', array_fill(0, count($semesterNumbers), '?'));
-    $sql = "SELECT semester_id FROM semesters
+
+    $sql = "SELECT semester_id
+            FROM semesters
             WHERE department_id IN ($deptMarks)
               AND semester_number IN ($semMarks)
-              AND academic_year = ?
             ORDER BY semester_number, department_id, semester_id";
+
     $stmtSem = mysqli_prepare($conn, $sql);
-    if (!$stmtSem) stopGeneration('Unable to resolve semester group: ' . mysqli_error($conn));
-    $semValues = array_merge($departmentIds, $semesterNumbers, [$academicYear]);
-    $semTypes = str_repeat('i', count($departmentIds) + count($semesterNumbers)) . 's';
+    if (!$stmtSem) {
+        stopGeneration('Unable to resolve semester group: ' . mysqli_error($conn));
+    }
+
+    $semValues = array_merge($departmentIds, $semesterNumbers);
+    $semTypes = str_repeat('i', count($departmentIds) + count($semesterNumbers));
     bindDynamic($stmtSem, $semTypes, $semValues);
-    if (!mysqli_stmt_execute($stmtSem)) stopGeneration('Unable to load selected semesters: ' . mysqli_stmt_error($stmtSem));
+
+    if (!mysqli_stmt_execute($stmtSem)) {
+        stopGeneration('Unable to load selected semesters: ' . mysqli_stmt_error($stmtSem));
+    }
+
     $semRes = mysqli_stmt_get_result($stmtSem);
-    while ($semRow = mysqli_fetch_assoc($semRes)) $semesterIds[] = (int)$semRow['semester_id'];
+    while ($semRow = mysqli_fetch_assoc($semRes)) {
+        $semesterIds[] = (int)$semRow['semester_id'];
+    }
     mysqli_stmt_close($stmtSem);
+
 } elseif ($semesterId > 0) {
     $semesterIds = [$semesterId];
 } else {
     stopGeneration('Please select Odd, Even, or All Semesters.');
 }
+
 $semesterIds = array_values(array_unique(array_filter($semesterIds)));
-if (!$semesterIds) stopGeneration('No semester records found for the selected department(s), semester group and academic year. Check the Academic Year in the Semesters section.');
+if (!$semesterIds) {
+    stopGeneration('No semester records found for the selected department and semester group. Check the department and semester setup.');
+}
+
 $semesterId = $semesterIds[0]; // default semester used by the timetable-view redirect
 
 /* The generator form automatically schedules all active divisions. */
