@@ -404,44 +404,7 @@ if ($availabilityColumns) {
     }
 }
 
-/* ------------------------------------------------------------
- * Faculty daily time-window availability
- * ------------------------------------------------------------
- * The UI stores one allowed interval per faculty/day. Convert it into
- * the slot-based structure already consumed by TimetableGA. A slot is
- * allowed only when its complete duration fits inside the faculty window.
- */
-$timingTable = 'faculty_timing_availability';
-$timingColumns = tableColumns($conn, $timingTable);
-if ($timingColumns && in_array('faculty_id', $timingColumns, true)
-    && in_array('day', $timingColumns, true)
-    && in_array('available_from', $timingColumns, true)
-    && in_array('available_to', $timingColumns, true)) {
-
-    $timingResult = mysqli_query($conn, "SELECT faculty_id, day, available_from, available_to FROM `$timingTable`");
-    if (!$timingResult) stopGeneration('Unable to load faculty timing availability: ' . mysqli_error($conn));
-
-    while ($timing = mysqli_fetch_assoc($timingResult)) {
-        $fid = (int)$timing['faculty_id'];
-        $day = trim((string)$timing['day']);
-        $from = strtotime((string)$timing['available_from']);
-        $to = strtotime((string)$timing['available_to']);
-        if ($fid <= 0 || $day === '' || $from === false || $to === false || $to <= $from) continue;
-
-        // Mark every generated slot unavailable first for this configured day.
-        foreach ($slots as $slot) {
-            $existing = isset($facultyAvailability[$fid][$day])
-                ? (array_key_exists($slot, $facultyAvailability[$fid][$day]) ? (bool)$facultyAvailability[$fid][$day][$slot] : false)
-                : true;
-            $slotStart = strtotime((string)$slotStartTimes[$slot]);
-            $slotEnd = strtotime((string)$slotEndTimes[$slot]);
-            $fitsWindow = ($slotStart !== false && $slotEnd !== false
-                && $slotStart >= $from && $slotEnd <= $to);
-            $facultyAvailability[$fid][$day][$slot] = ((bool)$existing && $fitsWindow);
-        }
-    }
-    mysqli_free_result($timingResult);
-}
+/* Faculty availability is loaded exclusively from the existing slot-based faculty_availability table above. */
 
 /* ------------------------------------------------------------
  * Subjects per selected division

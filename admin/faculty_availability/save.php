@@ -1,25 +1,10 @@
 <?php
-
-include '../../config/database.php';
-
-$faculty_id = $_POST['faculty_id'];
-$day = $_POST['day'];
-$lecture_slot = $_POST['lecture_slot'];
-$available = $_POST['available'];
-
-$sql = "INSERT INTO faculty_availability
-(faculty_id,day,lecture_slot,available)
-
-VALUES
-
-('$faculty_id',
-'$day',
-'$lecture_slot',
-'$available')";
-
-mysqli_query($conn,$sql);
-
-header("Location: ../../dashboard.php?page=faculty_availability");
-exit();
-
-?>
+// Legacy endpoint retained for old links. Saving is handled transactionally
+// by admin/faculty_availability/index.php using the existing faculty_availability table.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+$base = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+if ($base === '.') $base = '';
+header('Location: ' . $base . '/dashboard.php?page=faculty_availability');
+exit;
