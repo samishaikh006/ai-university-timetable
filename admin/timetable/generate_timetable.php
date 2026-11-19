@@ -1,4 +1,9 @@
 <?php
+// Start the session before any HTML or other output.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 /**
  * AI University Timetable System
  * Genetic Algorithm Generator
@@ -65,7 +70,6 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
 
 <div class="container-fluid py-4">
 
-    <?php if (session_status() !== PHP_SESSION_ACTIVE) session_start(); ?>
     <?php if (!empty($_SESSION['ga_error'])): ?>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <strong>Timetable generation failed:</strong>
