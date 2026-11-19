@@ -24,13 +24,41 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+
 function stopGeneration(string $message): void
 {
-    global $appBaseUrl;
-    $_SESSION['ga_error'] = $message;
-    header('Location: ' . $appBaseUrl . '/dashboard.php?page=generate_timetable');
+    http_response_code(400);
+    header('Content-Type: text/html; charset=UTF-8');
+
+    echo '<!DOCTYPE html>
+    <html>
+    <head>
+        <title>Timetable Generation Error</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                padding: 40px;
+                background: #f5f5f5;
+            }
+            .error {
+                background: white;
+                border-left: 5px solid red;
+                padding: 25px;
+                border-radius: 8px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="error">
+            <h2>Timetable Generation Failed</h2>
+            <p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>
+        </div>
+    </body>
+    </html>';
+
     exit;
 }
+
 
 function cleanInt($value): int
 {
