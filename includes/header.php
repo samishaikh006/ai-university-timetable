@@ -36,7 +36,7 @@
 
     <link
     rel="stylesheet"
-    href="/assets/css/dashboard.css?v=4"
+    href="assets/css/dashboard.css?v=5"
 >
 
 </head>

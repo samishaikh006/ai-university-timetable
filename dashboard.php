@@ -688,6 +688,21 @@ case 'edit_subject_mapping':
                 <div class="quick-actions-grid">
 
 
+                    <!-- Faculty Availability & Timing -->
+                    <a
+                        href="dashboard.php?page=faculty_availability"
+                        class="dashboard-action"
+                    >
+                        <div class="action-icon indigo">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="action-content">
+                            <strong>Faculty Availability & Timing</strong>
+                            <span>Set each faculty member's daily working hours</span>
+                        </div>
+                        <i class="bi bi-chevron-right action-arrow"></i>
+                    </a>
+
                     <!-- Faculty -->
 
                     <a
