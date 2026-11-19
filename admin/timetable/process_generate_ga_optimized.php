@@ -3341,7 +3341,7 @@ try {
     $finalPlan = null;
     $lastFailedSession = null;
     $searchNodes = 0;
-    $maxSearchNodes = 250000;
+    $maxSearchNodes = 400000; // Increased after candidate pruning; bounded to protect PHP execution time.
 
     $departmentByDivision = [];
     foreach ($divisions as $divisionRow) {
@@ -3392,6 +3392,14 @@ try {
                             'classroom_id' => $sessionForCandidates['type'] === 'Theory' ? (int)$candidateResource : null,
                             'lab_id' => $sessionForCandidates['type'] === 'Practical' ? (int)$candidateResource : null,
                             '_session' => $sessionForCandidates,
+                            // GA is a preference only. The constraint solver still
+                            // validates every placement and can reject this choice.
+                            '_ga_preference' => (isset($best[$sessionIndex])
+                                && (string)($best[$sessionIndex]['day'] ?? '') === (string)$candidateDay
+                                && (int)($best[$sessionIndex]['slot'] ?? 0) === (int)$candidateSlot
+                                && (int)($best[$sessionIndex]['faculty_id'] ?? 0) === (int)$candidateFaculty
+                                && (int)($best[$sessionIndex]['classroom_id'] ?? 0) === (int)($sessionForCandidates['type'] === 'Theory' ? $candidateResource : 0)
+                                && (int)($best[$sessionIndex]['lab_id'] ?? 0) === (int)($sessionForCandidates['type'] === 'Practical' ? $candidateResource : 0)) ? 1 : 0,
                             // Random tie-breaker prevents every practical from
                             // being pulled to the first available period.
                             '_random_rank' => random_int(0, 99),
@@ -3404,7 +3412,7 @@ try {
 
     $solvePlacement = function ($plan, $used, $unassigned) use (
         &$solvePlacement, &$searchNodes, $maxSearchNodes, &$lastFailedSession,
-        $sessions, $candidateLists, $fixedSchedule, $availability,
+        $sessions, &$candidateLists, $fixedSchedule, $availability,
         $lecturesPerDay, $startMinutes, $lectureDuration,
         $lunchStartMinutes, $lunchEndMinutes
     ) {
@@ -3513,7 +3521,8 @@ try {
                 $occupiedCount = count($occupied);
                 $maxOccupied = $occupied ? max(array_keys($occupied)) : 0;
                 $startsAfterRun = ($occupiedCount > 0 && $slot > $maxOccupied + 1) ? 1 : 0;
-                return ($gapPenalty * 10000)
+                return (($candidate['_ga_preference'] ?? 0) ? -2500 : 0)
+                    + ($gapPenalty * 10000)
                     + ($startsAfterRun * 5000)
                     + ($slot * 10)
                     + ($sameSubjectSameDay * 5000)
@@ -3534,6 +3543,38 @@ try {
             $nextUsed = $used;
             $nextUsed[] = $candidateGene;
 
+            // Forward checking: reject this branch immediately if any remaining
+            // session has no legal candidate after the tentative placement.
+            // This avoids descending into branches that are already impossible.
+            $branchFeasible = true;
+            foreach ($nextUnassigned as $remainingIndex) {
+                $hasLegalChoice = false;
+                foreach ($candidateLists[$remainingIndex] as $remainingCandidate) {
+                    $searchNodes++;
+                    if ($searchNodes > $maxSearchNodes) {
+                        $branchFeasible = false;
+                        break 2;
+                    }
+                    if (!geneHasConflict(
+                        $remainingCandidate, $sessions[$remainingIndex], $nextUsed,
+                        $fixedSchedule, $availability, $lecturesPerDay, $startMinutes,
+                        $lectureDuration, $lunchStartMinutes, $lunchEndMinutes
+                    )) {
+                        $hasLegalChoice = true;
+                        break;
+                    }
+                }
+                if (!$hasLegalChoice) {
+                    $lastFailedSession = $sessions[$remainingIndex];
+                    $branchFeasible = false;
+                    break;
+                }
+            }
+            if (!$branchFeasible) {
+                if ($searchNodes >= $maxSearchNodes) return null;
+                continue;
+            }
+
             $result = $solvePlacement($nextPlan, $nextUsed, $nextUnassigned);
             if ($result !== null) {
                 return $result;
@@ -3545,7 +3586,38 @@ try {
     };
 
     $allSessionIndexes = array_keys($sessions);
-    $finalPlan = $solvePlacement([], [], $allSessionIndexes);
+
+    // Bounded randomized restarts: if a search attempt exhausts its node budget,
+    // reshuffle candidate tie-breaks and try once more. If the search proves a
+    // branch impossible before the budget is exhausted, do not waste time rerunning.
+    $finalPlan = null;
+    $maxSearchAttempts = 2;
+    $searchAttempt = 0;
+    $searchBudgetExhausted = false;
+    do {
+        $searchAttempt++;
+        $searchNodes = 0;
+        $lastFailedSession = null;
+
+        if ($searchAttempt > 1) {
+            foreach ($candidateLists as &$retryCandidates) {
+                foreach ($retryCandidates as &$retryCandidate) {
+                    $retryCandidate['_random_rank'] = random_int(0, 99);
+                }
+                unset($retryCandidate);
+                shuffle($retryCandidates);
+            }
+            unset($retryCandidates);
+        }
+
+        $finalPlan = $solvePlacement([], [], $allSessionIndexes);
+        $searchBudgetExhausted = ($searchNodes >= $maxSearchNodes);
+
+        if (is_array($finalPlan) && count($finalPlan) === count($sessions)) {
+            break;
+        }
+    } while ($searchBudgetExhausted && $searchAttempt < $maxSearchAttempts);
+
     $partialScheduleUsed = false;
 
     if ($finalPlan === null || count($finalPlan) !== count($sessions)) {
@@ -3818,7 +3890,26 @@ try {
     ksort($finalPlan);
     $best = $finalPlan;
 
-    // Save every safely placed session. Unplaced sessions are reported below.
+    // COMPLETE-FIRST SAVE POLICY:
+    // Never replace an existing timetable with a partial generation. The DELETE
+    // above is inside this transaction, so throwing here rolls it back and keeps
+    // the previously saved timetable intact. Partial plans are shown as a report
+    // only after a separate preview workflow is implemented.
+    if (!empty($unscheduled)) {
+        $missingLabels = [];
+        foreach (array_slice($unscheduled, 0, 8) as $missing) {
+            $missingLabels[] = (string)($missing['subject_name'] ?? 'Unknown subject')
+                . ' (' . (string)($missing['type'] ?? 'Session') . ')';
+        }
+        $detail = $missingLabels ? ' Examples: ' . implode(', ', $missingLabels) . '.' : '';
+        throw new Exception(
+            'Complete-first policy: ' . count($unscheduled) . ' required session(s) remain unplaced. '
+            . 'The previous timetable has been preserved; no partial timetable was saved.' . $detail
+            . ' Check faculty mapping/availability, classroom and lab capacity, working days, practical blocks and workload.'
+        );
+    }
+
+    // Save only after every required session has a validated placement.
     foreach ($finalPlan as $sessionIndex => $gene) {
         $session = $sessions[$sessionIndex];
         $departmentId = $departmentByDivision[(int)$session['division_id']] ?? 0;
@@ -3874,8 +3965,8 @@ mysqli_stmt_close(
         $insertStmt
     );
 
-    // Partial generation is allowed only with a transparent report. Valid placed
-    // sessions are committed; every omitted required session is listed in the UI.
+    // Complete-first policy: partial plans are rejected before inserts; only a complete
+    // validated timetable reaches this commit point.
     if ($saved <= 0) {
         throw new Exception('Generation produced no saved timetable rows. The previous timetable has been preserved.');
     }
@@ -4028,10 +4119,9 @@ $departmentLabel =
 
             <?php if (!empty($unscheduled)): ?>
                 <div class="alert alert-warning">
-                    <h5 class="fw-bold mb-2">⚠️ Partial timetable generated</h5>
+                    <h5 class="fw-bold mb-2">⚠️ Complete timetable not generated</h5>
                     <p class="mb-2">
-                        Safely placed sessions were saved. <?= count($unscheduled) ?> required session(s) could not be placed;
-                        they were not silently discarded. Review the list below and resolve capacity/resource constraints.
+                        No partial timetable was saved. The previous timetable was preserved because <?= count($unscheduled) ?> required session(s) could not be placed.
                     </p>
                     <ul class="mb-0">
                         <?php foreach (array_slice($unscheduled, 0, 30) as $missingSession): ?>
