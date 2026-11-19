@@ -3909,6 +3909,55 @@ try {
         );
     }
 
+    // FINAL RESOURCE ASSIGNMENT GUARD:
+    // Re-check fixed division classrooms and fixed practical labs immediately
+    // before persistence. This protects against any solver/repair path that
+    // might accidentally alter an assigned resource.
+    foreach ($finalPlan as $sessionIndex => $gene) {
+        if (!isset($sessions[$sessionIndex])) {
+            throw new Exception('A generated placement references an unknown session. Previous timetable preserved.');
+        }
+
+        $guardSession = $sessions[$sessionIndex];
+        $guardDivisionId = (int)($guardSession['division_id'] ?? 0);
+
+        if (($guardSession['type'] ?? '') === 'Theory') {
+            $actualRoomId = (int)($gene['classroom_id'] ?? 0);
+            if ($actualRoomId <= 0 || !isset($classrooms[$actualRoomId])) {
+                throw new Exception(
+                    'Theory session ' . ($guardSession['subject_name'] ?? 'Unknown subject')
+                    . ' has no valid active classroom. Previous timetable preserved.'
+                );
+            }
+
+            $requiredRoomId = (int)($fixedClassroomByDivision[$guardDivisionId] ?? 0);
+            if ($requiredRoomId > 0 && $actualRoomId !== $requiredRoomId) {
+                throw new Exception(
+                    'Classroom assignment violation for division ' . $guardDivisionId
+                    . ': assigned room ID ' . $requiredRoomId . ' but generated room ID ' . $actualRoomId
+                    . '. Previous timetable preserved.'
+                );
+            }
+        } elseif (($guardSession['type'] ?? '') === 'Practical') {
+            $actualLabId = (int)($gene['lab_id'] ?? 0);
+            if ($actualLabId <= 0 || !isset($laboratories[$actualLabId])) {
+                throw new Exception(
+                    'Practical session ' . ($guardSession['subject_name'] ?? 'Unknown subject')
+                    . ' has no valid active laboratory. Previous timetable preserved.'
+                );
+            }
+
+            $requiredLabId = (int)($guardSession['fixed_lab_id'] ?? 0);
+            if ($requiredLabId > 0 && $actualLabId !== $requiredLabId) {
+                throw new Exception(
+                    'Fixed laboratory assignment violation for ' . ($guardSession['subject_name'] ?? 'Unknown subject')
+                    . ': assigned lab ID ' . $requiredLabId . ' but generated lab ID ' . $actualLabId
+                    . '. Previous timetable preserved.'
+                );
+            }
+        }
+    }
+
     // Save only after every required session has a validated placement.
     foreach ($finalPlan as $sessionIndex => $gene) {
         $session = $sessions[$sessionIndex];
