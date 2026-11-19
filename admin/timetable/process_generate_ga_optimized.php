@@ -957,7 +957,17 @@ if ($respectFacultyAvailability) {
         }
 
         $availabilityKey = $availabilityFacultyId . '|' . $availabilityDay . '|' . $availabilitySlot;
-        $availability[$availabilityKey] = $isAvailable;
+
+        // If duplicate rows exist for the same faculty/day/slot, an explicit
+        // unavailable record must win so a duplicate Yes cannot override No.
+        if (!array_key_exists($availabilityKey, $availability)) {
+            $availability[$availabilityKey] = $isAvailable;
+        } else {
+            $availability[$availabilityKey] = min(
+                (int)$availability[$availabilityKey],
+                (int)$isAvailable
+            );
+        }
     }
 }
 
@@ -1944,16 +1954,23 @@ function geneHasConflict(
         $otherSession =
             $other['_session'];
 
-        /* HARD RULE: do not schedule the same THEORY subject more than once
-           per division per day. Practical blocks remain consecutive sessions
-           and are not treated as repeated theory lectures. */
+        /* HARD RULES for the same subject within one division/day:
+           - Theory sessions cannot repeat on the same day.
+           - A practical block cannot share its day with another practical
+             block or a theory lecture of that same subject. */
         if (
             (int)$session['division_id'] === (int)$otherSession['division_id']
             && (int)$session['subject_id'] === (int)$otherSession['subject_id']
-            && ($session['type'] ?? '') === 'Theory'
-            && ($otherSession['type'] ?? '') === 'Theory'
         ) {
-            return true;
+            $sessionType = (string)($session['type'] ?? '');
+            $otherType = (string)($otherSession['type'] ?? '');
+            if (
+                ($sessionType === 'Theory' && $otherType === 'Theory')
+                || $sessionType === 'Practical'
+                || $otherType === 'Practical'
+            ) {
+                return true;
+            }
         }
 
         $slotsA =
