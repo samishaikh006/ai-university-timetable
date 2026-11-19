@@ -24,6 +24,9 @@ function h($value)
    LOAD DEPARTMENTS
 ------------------------------------------------------------ */
 
+$appBaseUrl = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/dashboard.php'), '/');
+if ($appBaseUrl === '.') $appBaseUrl = '';
+
 $departments = [];
 
 $result = mysqli_query(
@@ -62,6 +65,23 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
 
 <div class="container-fluid py-4">
 
+    <?php if (session_status() !== PHP_SESSION_ACTIVE) session_start(); ?>
+    <?php if (!empty($_SESSION['ga_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Timetable generation failed:</strong>
+            <?= h($_SESSION['ga_error']) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <?php unset($_SESSION['ga_error']); ?>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['ga_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?= h($_SESSION['ga_success']) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <?php unset($_SESSION['ga_success']); ?>
+    <?php endif; ?>
+
     <!-- HEADER -->
     <div class="card border-0 shadow-sm mb-4"
          style="border-radius:18px; overflow:hidden;">
@@ -84,7 +104,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
 
     <!-- FORM -->
     <form method="POST"
-          action="/admin/timetable/process_generate_ga_optimized.php"
+          action="<?= htmlspecialchars($appBaseUrl, ENT_QUOTES, 'UTF-8') ?>/admin/timetable/process_generate_ga_optimized.php"
           id="gaGeneratorForm">
 
 
@@ -390,7 +410,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
                     <br>
 
                     The system will automatically find all active divisions
-                    belonging to the selected department(s) and semester.
+                    belonging to the selected department(s) and selected semester group.
 
                     <br><br>
 
@@ -399,7 +419,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
                     <b>Computer Science + Information Technology</b>
 
                     will generate the timetable for all available divisions
-                    in the selected semester.
+                    across the selected Odd, Even, or All semester group.
 
                 </div>
 
@@ -407,7 +427,7 @@ while ($result && ($row = mysqli_fetch_assoc($result))) {
                 <input
                     type="hidden"
                     name="generation_mode"
-                    value="combined"
+                    value="all"
                 >
 
             </div>
