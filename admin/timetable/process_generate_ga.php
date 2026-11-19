@@ -12,18 +12,23 @@
 
 session_start();
 
+// Resolve the application root dynamically (works both at localhost/ and in a subfolder).
+$appBaseUrl = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+if ($appBaseUrl === '.') $appBaseUrl = '';
+
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/genetic_algorithm.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /dashboard.php?page=generate_timetable');
+    header('Location: ' . $appBaseUrl . '/dashboard.php?page=generate_timetable');
     exit;
 }
 
 function stopGeneration(string $message): void
 {
+    global $appBaseUrl;
     $_SESSION['ga_error'] = $message;
-    header('Location: /dashboard.php?page=generate_timetable');
+    header('Location: ' . $appBaseUrl . '/dashboard.php?page=generate_timetable');
     exit;
 }
 
@@ -106,8 +111,9 @@ $singleDepartmentId = cleanInt($_POST['department_id'] ?? 0);
 if ($singleDepartmentId > 0) $departmentIds[] = $singleDepartmentId;
 $departmentIds = array_values(array_unique($departmentIds));
 
-$semesterId   = cleanInt($_POST['semester_id'] ?? 0);
+$semesterId   = cleanInt($_POST['semester_id'] ?? 0); // legacy single-semester support
 $academicYear = trim((string)($_POST['academic_year'] ?? ''));
+$semesterGroup = strtolower(trim((string)($_POST['semester_group'] ?? '')));
 $mode         = trim((string)($_POST['generation_mode'] ?? 'single'));
 $generationPeriod = trim((string)($_POST['generation_period'] ?? 'week'));
 $selectedDay = trim((string)($_POST['selected_day'] ?? ''));
@@ -115,13 +121,64 @@ $selectedDay = trim((string)($_POST['selected_day'] ?? ''));
 if (!in_array($generationPeriod, ['week', 'day'], true)) {
     stopGeneration('Invalid generation period.');
 }
+if (!$departmentIds) stopGeneration('Please select at least one department.');
+if ($academicYear === '') stopGeneration('Please enter the academic year.');
 
-if (!$departmentIds || $semesterId <= 0) {
-    stopGeneration('Please select a department and semester.');
+/* Resolve Odd / Even / All semester groups into actual semester IDs.
+ * IMPORTANT: semesters.academic_year stores the academic level (FY/SY/TY)
+ * in this database, not the session year (e.g. 2026-2027). Therefore the
+ * semester lookup must not filter this column using the form's academic year.
+ */
+$semesterIds = [];
+if (in_array($semesterGroup, ['odd', 'even', 'all'], true)) {
+    $semesterNumbers = ($semesterGroup === 'odd') ? [1, 3, 5]
+        : (($semesterGroup === 'even') ? [2, 4, 6] : [1, 2, 3, 4, 5, 6]);
+
+    $deptMarks = implode(',', array_fill(0, count($departmentIds), '?'));
+    $semMarks = implode(',', array_fill(0, count($semesterNumbers), '?'));
+
+    $sql = "SELECT semester_id
+            FROM semesters
+            WHERE department_id IN ($deptMarks)
+              AND semester_number IN ($semMarks)
+            ORDER BY semester_number, department_id, semester_id";
+
+    $stmtSem = mysqli_prepare($conn, $sql);
+    if (!$stmtSem) {
+        stopGeneration('Unable to resolve semester group: ' . mysqli_error($conn));
+    }
+
+    $semValues = array_merge($departmentIds, $semesterNumbers);
+    $semTypes = str_repeat('i', count($departmentIds) + count($semesterNumbers));
+    bindDynamic($stmtSem, $semTypes, $semValues);
+
+    if (!mysqli_stmt_execute($stmtSem)) {
+        stopGeneration('Unable to load selected semesters: ' . mysqli_stmt_error($stmtSem));
+    }
+
+    $semRes = mysqli_stmt_get_result($stmtSem);
+    while ($semRow = mysqli_fetch_assoc($semRes)) {
+        $semesterIds[] = (int)$semRow['semester_id'];
+    }
+    mysqli_stmt_close($stmtSem);
+
+} elseif ($semesterId > 0) {
+    $semesterIds = [$semesterId];
+} else {
+    stopGeneration('Please select Odd, Even, or All Semesters.');
 }
 
-if ($academicYear === '') {
-    stopGeneration('Please enter the academic year.');
+$semesterIds = array_values(array_unique(array_filter($semesterIds)));
+if (!$semesterIds) {
+    stopGeneration('No semester records found for the selected department and semester group. Check the department and semester setup.');
+}
+
+$semesterId = $semesterIds[0]; // default semester used by the timetable-view redirect
+
+/* The generator form automatically schedules all active divisions. */
+if ($mode === 'combined') $mode = 'all';
+if (!in_array($mode, ['single', 'multiple', 'all'], true)) {
+    stopGeneration('Invalid generation mode.');
 }
 
 /* ------------------------------------------------------------
@@ -152,13 +209,13 @@ if ($mode === 'single') {
         SELECT division_id
         FROM divisions
         WHERE department_id IN ($deptPlaceholders)
-          AND semester_id = ?
+          AND semester_id IN (" . implode(',', array_fill(0, count($semesterIds), '?')) . ")
           AND status = 'Active'
-        ORDER BY department_id, division_name
+        ORDER BY semester_id, department_id, division_name
     ");
     if (!$stmt) stopGeneration('Unable to load divisions: ' . mysqli_error($conn));
-    $bindTypes = str_repeat('i', count($departmentIds)) . 'i';
-    $deptValues[] = $semesterId;
+    $bindTypes = str_repeat('i', count($departmentIds) + count($semesterIds));
+    $deptValues = array_merge($departmentIds, $semesterIds);
     bindDynamic($stmt, $bindTypes, $deptValues);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
@@ -196,9 +253,9 @@ while ($row = mysqli_fetch_assoc($res)) {
         mysqli_stmt_close($stmt);
         stopGeneration('A selected division belongs to a department that was not selected.');
     }
-    if ($rowSem !== $semesterId) {
+    if (!in_array($rowSem, $semesterIds, true)) {
         mysqli_stmt_close($stmt);
-        stopGeneration('All selected divisions must belong to the selected semester.');
+        stopGeneration('A selected division belongs to a semester outside the selected semester group.');
     }
     $divisions[$did] = $row;
 }
@@ -398,6 +455,8 @@ if ($availabilityColumns) {
         }
     }
 }
+
+/* Faculty availability is loaded exclusively from the existing slot-based faculty_availability table above. */
 
 /* ------------------------------------------------------------
  * Subjects per selected division
@@ -691,6 +750,9 @@ try {
     stopGeneration('Timetable was not saved: ' . $e->getMessage());
 }
 
+$_SESSION['ga_success'] = 'Timetable generated and saved successfully for ' . count($divisionIds)
+    . ' division(s) across ' . count($semesterIds) . ' semester(s).';
+
 $_SESSION['ga_result'] = [
     'fitness' => $result['fitness'],
     'hard_conflicts' => $result['hard_conflicts'],
@@ -701,6 +763,8 @@ $_SESSION['ga_result'] = [
     'details' => $result['details'] ?? [],
     'metrics' => $result['metrics'] ?? [],
     'generated_divisions' => array_values(array_map(fn($d) => $d['division_name'], $divisions)),
+    'semester_ids' => $semesterIds,
+    'semester_group' => $semesterGroup,
     'generation_mode' => $mode,
     'generation_period' => $generationPeriod,
     'selected_day' => $selectedDay
@@ -708,7 +772,7 @@ $_SESSION['ga_result'] = [
 
 $redirectDepartment = (int)$departmentIds[0];
 $redirectDivision = ($mode === 'single' && count($divisionIds) === 1) ? (int)$divisionIds[0] : 0;
-$redirectUrl = '/dashboard.php?page=view_timetable'
+$redirectUrl = $appBaseUrl . '/dashboard.php?page=view_timetable'
     . '&department_id=' . $redirectDepartment
     . '&semester_id=' . (int)$semesterId;
 if ($redirectDivision > 0) $redirectUrl .= '&division_id=' . $redirectDivision;
