@@ -1,7 +1,8 @@
 <?php
 /**
  * Safe weekly timetable compaction with cross-day moves.
- * - Keeps each class on its existing day.
+ * - Keeps every class on its existing day.
+ * - Compacts lectures into earlier consecutive slots within that day.
  * - Keeps practical blocks as two consecutive rows.
  * - Does not change faculty, room, lab, subject or workload.
  * - Checks division/faculty/classroom/lab occupancy and explicit faculty unavailability.
@@ -140,8 +141,7 @@ function rr_compute_plan(mysqli $db, array $post): array {
     }
 
     // Build scheduling units: one theory row or a two-row practical block.
-    // In WEEK mode, units may move across Monday-Saturday. In DAY mode,
-    // they remain within the selected day because no other day is in scope.
+    // Rearrangement is within each division's original day only.
     $byDivisionDay = [];
     foreach ($selectedRows as $row) $byDivisionDay[$row['division_id'] . '|' . $row['day']][] = $row;
     $unitsByDivision = [];
@@ -195,9 +195,8 @@ function rr_compute_plan(mysqli $db, array $post): array {
     $divisionIdsSorted = array_keys($unitsByDivision);
     sort($divisionIdsSorted, SORT_NUMERIC);
 
-    // A day score preserves the original daily workload distribution where possible,
-    // while strongly preferring fewer internal gaps. This avoids dumping every class
-    // onto Monday just because that day is checked first.
+    // Compact each division independently within its original days.
+    // Existing workload distribution across days is therefore preserved.
     foreach ($divisionIdsSorted as $division) {
         $units = $unitsByDivision[$division];
         usort($units, static function($a,$b) use ($dayOrder) {
@@ -223,7 +222,11 @@ function rr_compute_plan(mysqli $db, array $post): array {
                 for ($n = $min; $n <= $max; $n++) if (!isset($slots[$n])) $g++;
                 return $g;
             };
-            foreach ($days as $candidateDay) {
+            // Rearrange within the class's original day only. Moving lectures
+            // between days changes the weekly workload pattern and can create
+            // unexpected Saturday/weekday concentration.
+            $candidateDays = [$unit['old_day']];
+            foreach ($candidateDays as $candidateDay) {
                 for ($candidateStart = 1; $candidateStart <= $maxStart; $candidateStart++) {
                     $legal = true;
                     for ($offset = 0; $offset < $duration; $offset++) {
